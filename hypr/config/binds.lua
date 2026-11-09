@@ -21,9 +21,9 @@ hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
 hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
 
--- Change focus
-hl.bind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
+-- Change focus (left/right walk columns on the scrolling tape)
+hl.bind(mainMod .. " + Left",  hl.dsp.layout("focus l"))
+hl.bind(mainMod .. " + Right", hl.dsp.layout("focus r"))
 hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + Tab",           hl.dsp.window.cycle_next())
@@ -31,9 +31,15 @@ hl.bind(mainMod .. " + Tab",   hl.dsp.exec_cmd(noctCall .. "window-switcher"))
 
 -- Move active window around workspaces & monitors
 hl.bind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.layout("swapcol r"))
+hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.layout("swapcol l"))
 hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+
+-- Scrolling layout: column width
+hl.bind(mainMod .. " + ALT + Right", hl.dsp.layout("colresize +0.1"), { repeating = true })
+hl.bind(mainMod .. " + ALT + Left",  hl.dsp.layout("colresize -0.1"), { repeating = true })
+hl.bind(mainMod .. " + R",           hl.dsp.layout("colresize +conf"))
+hl.bind(mainMod .. " + SHIFT + R",   hl.dsp.layout("colresize -conf"))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))

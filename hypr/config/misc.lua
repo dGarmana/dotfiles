@@ -1,4 +1,12 @@
 hl.config({
+    general = {
+        layout = "scrolling",
+    },
+    -- https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/
+    scrolling = {
+        column_width = 0.5,
+        explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
+    },
     dwindle = {
         preserve_split = true,
     },

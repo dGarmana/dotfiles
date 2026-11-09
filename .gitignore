@@ -1,0 +1,10 @@
+# Whitelist: ignore everything, track only chosen configs
+/*
+!/.gitignore
+!/hypr/
+!/kitty/
+!/alacritty/
+!/noctalia/
+!/uwsm/
+# never track backups
+*.bak

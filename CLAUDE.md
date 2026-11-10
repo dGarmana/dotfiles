@@ -36,7 +36,10 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
   M3 bar module IDs and presets are in `~/.local/share/inir/plugins/ii/settings/BarConfig.qml`. Current right side:
   resources (RAM/CPU/temp gauges, values on hover) · weather · clock · batteryIndicator · systemIcons. Dock: hover-to-reveal.
   `networkSpeed` widget is buggy in M3 (light text on light pill, download line clipped) so it was removed.
-- Shell config: `quickshell/inir/`. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
+- Shell config: `quickshell/inir/`.
+- **Local patch** in `quickshell/inir/services/Battery.qml`: added a `health` property (M3 battery popup showed Health = NaN
+  because iNiR never defined it; real health is ~93%). `inir update` may overwrite it: it saves changed files, see `inir my-changes`.
+  After an update, check the popup again and re-apply if NaN is back. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).
 - **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors. After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).

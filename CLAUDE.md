@@ -16,6 +16,9 @@ This repo is my `~/.config`. I use it for three things:
   fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's
   terminal query, which made every new tab hang 10 s and swallow the first typed command.
 - sudo accepts the **fingerprint reader** (fprintd) as well as the password.
+- Audio: laptop speakers (Ryzen HD Audio) + **Razer USB Sound Card** headset dongle (1532:0529). On 2026-11-10 21:54 the Razer
+  dropped off USB and failed to re-init (-110 timeouts), one second after the ELAN fingerprint reader (usb 1-4) reset; Chrome
+  showed "Audio renderer error". Fix: replug (worked on port 1-1), or `wpctl set-default <id>` to the speakers. Watch for a repeat.
 - Hyprland **0.57+ with the Lua config** (`hypr/hyprland.lua` → `hypr/config/*.lua`). Not the old `hyprland.conf` format.
 - Started via UWSM. Apps launched from binds use `launchPrefix = "uwsm app -- "`.
 - Keyboard layout is **US** (system, Hyprland default, niri `layout "us"`). The "AZERTY fix" `digitCode()` in

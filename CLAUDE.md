@@ -10,9 +10,15 @@ This repo is my `~/.config`. I use it for three things:
 - CachyOS (Arch-based), kernel `linux-cachyos-deckify`. Packages: `pacman` / `paru`.
 - **Two sessions** at the SDDM login screen: **Hyprland** (hand-built rice below) and **niri + iNiR** (see that section). Check `$XDG_CURRENT_DESKTOP` to know which one is running before using `hyprctl` or `niri msg`.
 - Login shell is **fish**; zsh is also configured (`~/.zshrc`, p10k wizard disabled).
+  fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's
+  terminal query, which made every new tab hang 10 s and swallow the first typed command.
+- sudo accepts the **fingerprint reader** (fprintd) as well as the password.
 - Hyprland **0.57+ with the Lua config** (`hypr/hyprland.lua` → `hypr/config/*.lua`). Not the old `hyprland.conf` format.
 - Started via UWSM. Apps launched from binds use `launchPrefix = "uwsm app -- "`.
-- AZERTY keyboard (number-row workaround in `hypr/config/binds.lua`).
+- Keyboard layout is **US** (system, Hyprland default, niri `layout "us"`). The "AZERTY fix" `digitCode()` in
+  `hypr/config/binds.lua` is stock CachyOS code that binds number keys by keycode; it works on any layout.
+- Shortcuts differ between sessions (e.g. lock is `Super+L` in Hyprland but `Super+Alt+L` in niri, where `Super+L` = focus right).
+  Neither session has duplicate binds (checked 2026-11-10; niri `Mod` == `Super`).
 - Layout: `scrolling` (set in `hypr/config/misc.lua`). Monitor scale is fixed to 1.
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 
@@ -24,6 +30,8 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 ## niri + iNiR session
 - iNiR (Quickshell shell, github.com/snowarch/iNiR) installed from `~/.local/src/inir` via `./setup install`. Update with `inir update`; diagnose with `inir doctor` / `inir logs`.
 - niri config: `niri/config.kdl` + `niri/config.d/*.kdl` (written by iNiR). Validate with `niri validate`.
+  **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom binds so far: `Mod+M` = maximize window to edges.
+- niri tiles keep 25px gaps; apps that open themselves maximized (e.g. the Claude desktop app) fill to the edges instead. That's expected, not a bug.
 - Shell config: `quickshell/inir/`. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).

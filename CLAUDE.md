@@ -8,6 +8,9 @@ This repo is my `~/.config`. I use it for three things:
 ## System
 - HP EliteBook 845 G10 (Ryzen 5 PRO 7545U, Radeon 740M), 1920x1200. Battery: no hibernation (zram swap only).
 - CachyOS (Arch-based), kernel `linux-cachyos-deckify`. Packages: `pacman` / `paru`.
+- Located in **Indonesia**; internet tops out at ~1 MB/s (~8 Mbps). Mirrors (ranked 2026-11-10):
+  CachyOS has no Indonesian mirrors, so Korean ones (krfoss) are fastest (~1 MB/s). For Arch, `mirror.citrahost.com`
+  (Indonesia, 29 ms) was put first by hand in `/etc/pacman.d/mirrorlist`; re-add it after `cachyos-rate-mirrors`.
 - **Two sessions** at the SDDM login screen: **Hyprland** (hand-built rice below) and **niri + iNiR** (see that section). Check `$XDG_CURRENT_DESKTOP` to know which one is running before using `hyprctl` or `niri msg`.
 - Login shell is **fish**; zsh is also configured (`~/.zshrc`, p10k wizard disabled).
   fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's

@@ -6,5 +6,9 @@
 !/alacritty/
 !/noctalia/
 !/uwsm/
+!/waybar/
+!/mako/
+!/fuzzel/
+!/CLAUDE.md
 # never track backups
 *.bak

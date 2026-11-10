@@ -37,7 +37,7 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
   resources (RAM/CPU/temp gauges, values on hover) · weather · clock · batteryIndicator · systemIcons. Dock: hover-to-reveal.
   `networkSpeed` widget is buggy in M3 (light text on light pill, download line clipped) so it was removed.
 - Shell config: `quickshell/inir/`.
-- **Local patch** in `quickshell/inir/services/Battery.qml`: added a `health` property (M3 battery popup showed Health = NaN
+- **Local patch** in `quickshell/inir/services/Battery.qml`: added `health` and `chargeCycles` properties (M3 battery popup showed Health = NaN and "N/A" cycles
   because iNiR never defined it; real health is ~93%). `inir update` may overwrite it: it saves changed files, see `inir my-changes`.
   After an update, check the popup again and re-apply if NaN is back. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.

@@ -32,6 +32,10 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 - niri config: `niri/config.kdl` + `niri/config.d/*.kdl` (written by iNiR). Validate with `niri validate`.
   **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom so far: `Mod+M` = maximize window to edges; `gaps 12` (iNiR default 25).
 - niri tiles keep 25px gaps; apps that open themselves maximized (e.g. the Claude desktop app) fill to the edges instead. That's expected, not a bug.
+- Shell settings: `~/.config/inir/config.json`. Hand edits reload live (back it up first). Look looks: `inir panel-family set ii|waffle|iris` (I use `ii` = Material, bar style M3).
+  M3 bar module IDs and presets are in `~/.local/share/inir/plugins/ii/settings/BarConfig.qml`. Current right side:
+  resources (RAM/CPU/temp gauges, values on hover) · weather · clock · batteryIndicator · systemIcons. Dock: hover-to-reveal.
+  `networkSpeed` widget is buggy in M3 (light text on light pill, download line clipped) so it was removed.
 - Shell config: `quickshell/inir/`. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).

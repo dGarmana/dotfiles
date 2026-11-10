@@ -56,6 +56,7 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 
 ## Git
 - `.gitignore` is a **whitelist**: only `hypr/`, `kitty/`, `alacritty/`, `noctalia/`, `uwsm/`, `waybar/`, `mako/`, `fuzzel/`, `CLAUDE.md` are tracked.
+  iNiR-generated colour files (`alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, `kitty/theme.conf`, `kitty/current-theme.conf`) are ignored on purpose.
   Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `niri/` and `quickshell/` are not tracked (iNiR manages them).
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to scrolling layout`). Small, one topic per commit.
 - Commit only when I ask.

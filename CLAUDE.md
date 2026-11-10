@@ -17,7 +17,7 @@ This repo is my `~/.config`. I use it for three things:
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 
 ## Desktop stack
-waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · hyprpaper (wallpaper) · hypridle + hyprlock (idle/lock) · cliphist · nm-applet · grim + slurp + swappy (screenshots) · wpctl / playerctl / brightnessctl (hardware keys).
+waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · hyprpaper (wallpaper) · hypridle + hyprlock (idle/lock) · cliphist · nm-applet · grim + slurp + swappy (screenshots) · wpctl / playerctl / brightnessctl (hardware keys) · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 
 **Noctalia was removed** (replaced by the stack above). It's still installed and `noctalia/` is still tracked, but don't add `noctalia msg` calls back.
 

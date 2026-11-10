@@ -30,7 +30,7 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 ## niri + iNiR session
 - iNiR (Quickshell shell, github.com/snowarch/iNiR) installed from `~/.local/src/inir` via `./setup install`. Update with `inir update`; diagnose with `inir doctor` / `inir logs`.
 - niri config: `niri/config.kdl` + `niri/config.d/*.kdl` (written by iNiR). Validate with `niri validate`.
-  **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom binds so far: `Mod+M` = maximize window to edges.
+  **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom so far: `Mod+M` = maximize window to edges; `gaps 12` (iNiR default 25).
 - niri tiles keep 25px gaps; apps that open themselves maximized (e.g. the Claude desktop app) fill to the edges instead. That's expected, not a bug.
 - Shell config: `quickshell/inir/`. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.

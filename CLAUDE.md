@@ -19,6 +19,12 @@ This repo is my `~/.config`. I use it for three things:
 - Audio: laptop speakers (Ryzen HD Audio) + **Razer USB Sound Card** headset dongle (1532:0529). On 2026-11-10 21:54 the Razer
   dropped off USB and failed to re-init (-110 timeouts), one second after the ELAN fingerprint reader (usb 1-4) reset; Chrome
   showed "Audio renderer error". Fix: replug (worked on port 1-1), or `wpctl set-default <id>` to the speakers. Watch for a repeat.
+  On 2026-11-15 the dongle was gone again (not even in the kernel log that boot), so I switched to the **3.5 mm jack**.
+  Jack detection works (`amixer -c Generic_1 contents` → `Headphone Jack` on). Silence came from WirePlumber pinning
+  the Speakers port and saving the Headphones port muted at ~0% (`~/.local/state/wireplumber/default-routes`).
+  Fix: `pactl set-sink-port <sink> analog-output-headphones` + unmute; plug/unplug auto-switching works after that.
+- **iNiR volume protection** (`audio.protection` in `inir/config.json`: maxAllowedIncrease 10, maxAllowed 100) rejects any single
+  volume increase over 10%: a jump like 4% → 40% snaps back. Kept on purpose; raise volume in steps (`wpctl set-volume @DEFAULT_AUDIO_SINK@ 8%+`).
 - Hyprland **0.57+ with the Lua config** (`hypr/hyprland.lua` → `hypr/config/*.lua`). Not the old `hyprland.conf` format.
 - Started via UWSM. Apps launched from binds use `launchPrefix = "uwsm app -- "`.
 - Keyboard layout is **US** (system, Hyprland default, niri `layout "us"`). The "AZERTY fix" `digitCode()` in

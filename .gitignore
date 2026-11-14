@@ -9,6 +9,7 @@
 !/waybar/
 !/mako/
 !/fuzzel/
+!/pkglist/
 !/CLAUDE.md
 # never track backups
 *.bak

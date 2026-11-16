@@ -18,3 +18,4 @@
 /fuzzel/fuzzel_theme.ini
 /kitty/theme.conf
 /kitty/current-theme.conf
+!/inir-patches/

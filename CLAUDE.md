@@ -42,16 +42,38 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 ## niri + iNiR session
 - iNiR (Quickshell shell, github.com/snowarch/iNiR) installed from `~/.local/src/inir` via `./setup install`. Update with `inir update`; diagnose with `inir doctor` / `inir logs`.
 - niri config: `niri/config.kdl` + `niri/config.d/*.kdl` (written by iNiR). Validate with `niri validate`.
-  **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom so far: `Mod+M` = maximize window to edges; `gaps 12` (iNiR default 25).
+  **Put my own niri changes only in `niri/config.d/90-user-extra.kdl`**: iNiR updates never overwrite it, and it loads last (scalar settings like `gaps` win there). Custom so far: `Mod+M` = maximize window to edges; `Print` = iNiR region toolbar (same as `Mod+Shift+S`, overrides niri's own screenshot UI); `gaps 12` (iNiR default 25). Only **one `binds {}` block per file** (niri errors on a second one); a key bound again here overrides 70-binds.
 - niri tiles keep 25px gaps; apps that open themselves maximized (e.g. the Claude desktop app) fill to the edges instead. That's expected, not a bug.
 - Shell settings: `~/.config/inir/config.json`. Hand edits reload live (back it up first). Look looks: `inir panel-family set ii|waffle|iris` (I use `ii` = Material, bar style M3).
   M3 bar module IDs and presets are in `~/.local/share/inir/plugins/ii/settings/BarConfig.qml`. Current right side:
-  resources (RAM/CPU/temp gauges, values on hover) · weather · clock · batteryIndicator · systemIcons. Dock: hover-to-reveal.
+  weather · clock · batteryIndicator · systemIcons (resources gauges removed 2026-11-16). Dock: hover-to-reveal.
   `networkSpeed` widget is buggy in M3 (light text on light pill, download line clipped) so it was removed.
 - Shell config: `quickshell/inir/`.
+- **`inir update` reverts every local patch below** (it happened 2026-11-16 16:00; it only backs up `services/*` to
+  `~/.local/state/quickshell/user-mods/<date>/`, not plugin files). After an update run **`python3 ~/.config/inir-patches/apply.py`**,
+  then `inir restart`. The script is idempotent and reports FAILED if upstream changed the code a patch anchors on.
+  When adding a new iNiR patch, add it to that script too.
 - **Local patch** in `quickshell/inir/services/Battery.qml`: added `health` and `chargeCycles` properties (M3 battery popup showed Health = NaN and "N/A" cycles
   because iNiR never defined it; real health is ~93%). `inir update` may overwrite it: it saves changed files, see `inir my-changes`.
   After an update, check the popup again and re-apply if NaN is back. It runs as `inir.service`, linked only under `niri.service`/`umbriel.service`, so it never starts in Hyprland.
+- **Local bar/sidebar patches** (2026-11-16, under `~/.local/share/inir/plugins/ii/`; originals in `~/inir-backup/*.orig`).
+  QML plugin edits need `inir restart` (no hot reload); `inir update` may revert them.
+  - `barM3/BatteryIndicator.qml`: pill 52x24 (same as the clock's time pill), bold `smallie`, solid dark number instead of the
+    cut-out text; fill = theme ink, muted amber `#d79921` at ≤30%, theme error red at ≤ `battery.low` (20%).
+  - `barM3/ClockWidget.qml`: time text `verticalCenterOffset: 1` (sat 1px high). Date size 13 via `m3.clock.datePixelSize`.
+  - `sidebarRight/quickToggles/androidStyle/AndroidBluetoothToggle.qml`: always a Bluetooth glyph (stock showed the connected
+    device's icon, a keyboard for the REXUS KL100). Clicks are stock (left = power, right = device list); turning on also
+    calls `connect()` on paired+trusted devices after 1.5 s. Without that, the REXUS KL100 keyboard and Rexus Clif mouse (BLE)
+    stayed disconnected after power-on, and opening the device list (which starts a scan) made `bluetoothctl connect` fail
+    with `InProgress` / `le-connection-abort-by-local`. Manual fix: `bluetoothctl scan off`, then `bluetoothctl connect <mac>`.
+- **Weather location**: no real GPS (no WWAN modem). Location comes from geoclue's WiFi source via **beaconDB** (geoclue's built-in
+  default URL, ~70 m accuracy here); it sends nearby WiFi networks to beaconDB. **Local patch** in `quickshell/inir/services/Weather.qml`
+  (`gpsLocator`): iNiR called `where-am-i`, which isn't on PATH on Arch (`/usr/lib/geoclue-2.0/demos/where-am-i`), and took the
+  first answer (coarse GeoIP); now uses the full path, `-t 30` (15 s was too short on slow guest Wi-Fi), and the last lat/lon pair.
+  Same file: the place name is the kecamatan (Nominatim `zoom=14`, `suburb` → `city_district` → city…) instead of "City, State",
+  which overflowed the weather card as "Special Capital Region of Jakarta". Without it, weather fell back to
+  ip-api.com and showed Bekasi. Original in `~/inir-backup/Weather.qml.orig`. Location is looked up at shell start / force refresh;
+  weather itself refreshes every 60 min (`weather.fetchInterval`, was 10). Open-Meteo often times out on this slow link; iNiR retries.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).
 - **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors. After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).
@@ -74,7 +96,7 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
 - Prefer testing a command harmlessly before writing it into a config. Don't run things that would lock the screen, turn it off, or kill the session without asking.
 
 ## Git
-- `.gitignore` is a **whitelist**: only `hypr/`, `kitty/`, `alacritty/`, `noctalia/`, `uwsm/`, `waybar/`, `mako/`, `fuzzel/`, `pkglist/`, `CLAUDE.md` are tracked.
+- `.gitignore` is a **whitelist**: only `hypr/`, `kitty/`, `alacritty/`, `noctalia/`, `uwsm/`, `waybar/`, `mako/`, `fuzzel/`, `pkglist/`, `inir-patches/`, `CLAUDE.md` are tracked.
   `pkglist/` holds explicitly installed packages (`native.txt`, `foreign.txt` = AUR + local); refresh with `pkglist/update.sh` after installing/removing things.
   iNiR-generated colour files (`alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, `kitty/theme.conf`, `kitty/current-theme.conf`) are ignored on purpose.
   Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `niri/` and `quickshell/` are not tracked (iNiR manages them).

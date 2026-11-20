@@ -67,6 +67,32 @@ patch(f"{SVC}/Weather.qml", "Local patch: where-am-i isn't on PATH", [
                             || addr.village || addr.municipality || addr.state || "";"""),
 ], "weather: geoclue WiFi location, district name")
 
+# ── services/Weather.qml: also keep the US AQI (stock keeps only EAQI unless US units are on) ────
+patch(f"{SVC}/Weather.qml", "Local patch: keep US AQI", [
+    ("""            aqi: String(Math.round(aqiVal)),
+""", """            aqi: String(Math.round(aqiVal)),
+            // Local patch: keep US AQI too, for the popup's air card (EAQI saturates above 100 in Jakarta)
+            usAqi: (current.us_aqi === undefined || current.us_aqi === null) ? "" : String(Math.round(current.us_aqi)),
+"""),
+], "weather: keep US AQI")
+
+# ── barM3/WeatherPopup.qml: Pressure card → US AQI card ─────────────────────────────────────────
+patch(f"{PLUG}/barM3/WeatherPopup.qml", "Local patch: Pressure card swapped for US AQI", [
+    ("""            WeatherCard {
+                title: Translation.tr("Pressure")
+                symbol: "readiness_score"
+                value: Weather.data?.press ?? "720 hpa"
+            }""", """            // Local patch: Pressure card swapped for US AQI (number + short US EPA category)
+            WeatherCard {
+                readonly property real _aqi: parseInt(Weather.airQuality?.usAqi ?? "")
+                title: Translation.tr("Air quality")
+                symbol: "masks"
+                value: isNaN(_aqi) ? "--"
+                    : `${_aqi} · ${_aqi <= 50 ? "Good" : _aqi <= 100 ? "Moderate" : _aqi <= 150 ? "Sensitive"
+                        : _aqi <= 200 ? "Unhealthy" : _aqi <= 300 ? "Very bad" : "Hazardous"}`
+            }"""),
+], "weather popup: AQI card")
+
 # ── barM3/BatteryIndicator.qml: pill like the clock's time pill, solid number, level colours ─────
 patch(f"{PLUG}/barM3/BatteryIndicator.qml", "Local patch: horizontal pill sized like", [
     ("""    implicitWidth:  !Battery.available ? 0 : vertical ? Appearance.sizes.verticalBarWidth : batteryProgress.valueBarWidth + 8""",
@@ -158,6 +184,168 @@ patch(f"{PLUG}/sidebarRight/quickToggles/androidStyle/AndroidBluetoothToggle.qml
         }
     }"""),
 ], "bluetooth tile")
+
+
+# ── services/Battery.qml: energy, capacity and voltage for the popup's power card ────────────────
+patch(f"{SVC}/Battery.qml", "Local patch: the battery popup's power card", [
+    ("""    property real timeToFull: !simulating ? UPower.displayDevice.timeToFull : isCharging ? Math.round((1 - percentage) * 7200) : 0
+""", """    property real timeToFull: !simulating ? UPower.displayDevice.timeToFull : isCharging ? Math.round((1 - percentage) * 7200) : 0
+    // Local patch: the battery popup's power card shows what is actually measured. Energy and capacity come from
+    // UPower; UPower gives the shell no voltage, so read the kernel's, again whenever UPower reports a new rate or level.
+    readonly property real energy: !simulating ? UPower.displayDevice.energy : percentage * 50
+    readonly property real energyFull: !simulating ? UPower.displayDevice.energyCapacity : 50
+    property real voltage: simulating ? 12 : 0
+    FileView {
+        id: voltageFile
+        path: "/sys/class/power_supply/BAT0/voltage_now"
+        onLoaded: {
+            const uv = parseInt(text())
+            if (!root.simulating && !isNaN(uv)) root.voltage = uv / 1e6
+        }
+    }
+    onEnergyRateChanged: voltageFile.reload()
+    onPercentageChanged: voltageFile.reload()
+"""),
+], "battery energy / voltage for the popup")
+
+# ── barM3/BatteryPopup.qml: power card with real readings instead of "% of a made-up 60 W" ──────────
+patch(f"{PLUG}/barM3/BatteryPopup.qml", "Local patch: power card", [
+    ("""            ResourceCard {
+                label: Battery.isCharging
+                    ? Translation.tr("Charging")
+                    : Translation.tr("Draw")
+                iconText: "bolt"
+                iconShape: MaterialShape.Shape.Pentagon
+                value: Math.min(Battery.energyRate / 60, 1.0)
+                sublabel: Battery.chargeState == 4
+                    ? Translation.tr("Full")
+                    : `${Battery.energyRate.toFixed(2)}W`
+                sublabelColor: Appearance.colors.colOnSurfaceVariant
+                cardWidth: 160
+            }
+""", """            // Local patch: power card. Upstream showed the rate as a % of a hard-coded 60 W; the charger's real
+            // limit isn't readable on this laptop (no UCSI), so show only measured values: rate, time, voltage, energy.
+            Rectangle {
+                id: powerCard
+                // Charging / full in the theme's green (tertiary), on battery in primary, idle on AC in secondary.
+                readonly property color accent: Battery.isCharging || Battery.chargeState == 4 ? Appearance.colors.colTertiary
+                    : Battery.onBattery ? Appearance.colors.colPrimary
+                    : Appearance.colors.colSecondary
+                Layout.preferredWidth: 160
+                Layout.preferredHeight: 96
+                implicitWidth: 160
+                implicitHeight: 96
+                radius: Appearance.editorialEverywhere ? Appearance.editorial.radius : 16
+                color: Qt.tint(Appearance.colors.colSurfaceContainerLow, Qt.rgba(accent.r, accent.g, accent.b, 0.12))
+                border.width: 1.5
+                border.color: Qt.rgba(accent.r, accent.g, accent.b, 0.45)
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 1
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.topMargin: -4
+                        spacing: 0
+
+                        MaterialShapeWrappedMaterialSymbol {
+                            shape: MaterialShape.Shape.Pentagon
+                            text: "bolt"
+                            iconSize: Appearance.font.pixelSize.huge
+                            implicitSize: 28
+                            color: "transparent"
+                            colSymbol: powerCard.accent
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        StyledText {
+                            text: Battery.energyRate > 0.01 ? `${Battery.energyRate.toFixed(1)} W` : "0 W"
+                            font.pixelSize: Appearance.font.pixelSize.large || 18
+                            font.weight: Font.Bold
+                            font.features: { "tnum": 1 }
+                            color: powerCard.accent
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
+
+                    StyledText {
+                        text: Battery.chargeState == 4 ? Translation.tr("Full")
+                            : Battery.isCharging ? Translation.tr("Charging")
+                            : Battery.onBattery ? Translation.tr("Draw")
+                            : Translation.tr("Plugged in")
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        font.weight: Font.Medium
+                        color: Appearance.colors.colOnSurface
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        readonly property bool toFull: Battery.isCharging && Battery.timeToFull > 0
+                        readonly property bool toEmpty: Battery.onBattery && Battery.timeToEmpty > 0
+                        visible: toFull || toEmpty
+                        text: toFull ? Translation.tr("Full in %1").arg(root.formatTime(Battery.timeToFull))
+                            : Translation.tr("%1 left").arg(root.formatTime(Battery.timeToEmpty))
+                        font.pixelSize: Appearance.font.pixelSize.smallest || 10
+                        font.features: { "tnum": 1 }
+                        color: Appearance.colors.colOnSurfaceVariant
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        text: (Battery.voltage > 0 ? `${Battery.voltage.toFixed(2)} V · ` : "")
+                            + `${Battery.energy.toFixed(1)} / ${Battery.energyFull.toFixed(1)} Wh`
+                        font.pixelSize: Appearance.font.pixelSize.smallest || 10
+                        font.features: { "tnum": 1 }
+                        color: Appearance.colors.colOnSurfaceVariant
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+"""),
+], "battery popup power card")
+
+
+# ── kit/ResourceCard.qml: higherIsBetter, so battery health isn't painted as "90 % used" ─────────
+patch(f"{PLUG}/kit/ResourceCard.qml", "Local patch: higherIsBetter", [
+    ("""    property int cardWidth: 150
+""", """    property int cardWidth: 150
+    // Local patch: higherIsBetter (battery health): green when high, amber below 80 %, red + border below 60 %.
+    // Usage cards (RAM, CPU, swap) keep upstream: red + border above 90 %.
+    property bool higherIsBetter: false
+    readonly property bool bad: higherIsBetter ? value < 0.6 : value > 0.9
+"""),
+    ("""    function usageColor(v) {
+        if (v > 0.9) return Appearance.colors.colError
+""", """    function usageColor(v) {
+        if (root.higherIsBetter)
+            return v < 0.6 ? Appearance.colors.colError
+                : v < 0.8 ? "#d79921"
+                : (Appearance.colors.colTertiary || Appearance.m3colors.m3tertiary)
+        if (v > 0.9) return Appearance.colors.colError
+"""),
+    ("""    border.width: root.value > 0.9 ? 1.5 : 0
+    border.color: root.value > 0.9 ? Appearance.colors.colError : "transparent"
+""", """    border.width: root.bad ? 1.5 : 0
+    border.color: root.bad ? Appearance.colors.colError : "transparent"
+"""),
+], "resource card: higherIsBetter")
+
+# ── barM3/BatteryPopup.qml: Health card counts high as good ──────────────────────────────────────
+patch(f"{PLUG}/barM3/BatteryPopup.qml", "Local patch: health is good when high", [
+    ("""                value: Battery.health / 100
+""", """                value: Battery.health / 100
+                higherIsBetter: true // Local patch: health is good when high (needs the ResourceCard patch)
+"""),
+], "battery popup: health colours")
 
 
 def main():

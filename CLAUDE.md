@@ -74,6 +74,9 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
   which overflowed the weather card as "Special Capital Region of Jakarta". Without it, weather fell back to
   ip-api.com and showed Bekasi. Original in `~/inir-backup/Weather.qml.orig`. Location is looked up at shell start / force refresh;
   weather itself refreshes every 60 min (`weather.fetchInterval`, was 10). Open-Meteo often times out on this slow link; iNiR retries.
+  Weather popup (`barM3/WeatherPopup.qml`): the Pressure card is swapped for **US AQI** ("178 · Unhealthy"); `Weather.qml`
+  also keeps `airQuality.usAqi` (stock keeps only EAQI, which reads "Extremely poor" for anything over 100 in Jakarta).
+  Material Symbols has no `aq` glyph (renders as text); the card uses `masks`.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).
 - **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors. After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).

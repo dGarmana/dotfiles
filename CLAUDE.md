@@ -77,6 +77,8 @@ waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · h
   Weather popup (`barM3/WeatherPopup.qml`): the Pressure card is swapped for **US AQI** ("178 · Unhealthy"); `Weather.qml`
   also keeps `airQuality.usAqi` (stock keeps only EAQI, which reads "Extremely poor" for anything over 100 in Jakarta).
   Material Symbols has no `aq` glyph (renders as text); the card uses `masks`.
+  Left sidebar weather card (`sidebarLeft/widgets/ContextCard.qml`) also shows the US AQI as a 4th stat after feels-like
+  (`masks` icon, category in the tooltip; hidden until AQI loads). Original in `~/inir-backup/ContextCard.qml.orig`.
 - iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).
 - **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors. After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).

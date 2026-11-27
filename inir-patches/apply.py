@@ -347,6 +347,28 @@ patch(f"{PLUG}/barM3/BatteryPopup.qml", "Local patch: health is good when high",
 """),
 ], "battery popup: health colours")
 
+# ── sidebarLeft/widgets/ContextCard.qml: US AQI in the left sidebar's weather details row ────────
+patch(f"{PLUG}/sidebarLeft/widgets/ContextCard.qml", "Local patch: US AQI next to feels-like", [
+    ("""                        visible: Weather.data.tempFeelsLike && !Weather.data.tempFeelsLike.startsWith("--")
+                    }
+
+                    Item { Layout.fillWidth: true }
+""", """                        visible: Weather.data.tempFeelsLike && !Weather.data.tempFeelsLike.startsWith("--")
+                    }
+                    // Local patch: US AQI next to feels-like (needs the "keep US AQI" Weather.qml patch)
+                    WeatherStat {
+                        readonly property real _aqi: parseInt(Weather.airQuality?.usAqi ?? "")
+                        icon: "masks"
+                        value: String(_aqi)
+                        tip: Translation.tr("Air quality (US AQI)") + ": " + (_aqi <= 50 ? "Good" : _aqi <= 100 ? "Moderate"
+                            : _aqi <= 150 ? "Unhealthy for sensitive groups" : _aqi <= 200 ? "Unhealthy"
+                            : _aqi <= 300 ? "Very unhealthy" : "Hazardous")
+                        visible: !isNaN(_aqi)
+                    }
+
+                    Item { Layout.fillWidth: true }
+"""),
+], "left sidebar: US AQI stat")
 
 def main():
     failed = 0

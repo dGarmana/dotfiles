@@ -16,6 +16,15 @@ This repo is my `~/.config`. I use it for three things:
   fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's
   terminal query, which made every new tab hang 10 s and swallow the first typed command.
 - sudo accepts the **fingerprint reader** (fprintd) as well as the password.
+- Fingerprint on the iNiR lock screen: killing a fprintd client mid-scan wedges fprintd (the Elan MOC 04f3:0c82 driver never
+  finishes the cancel; every later Claim gets "Device was already claimed" until fprintd restarts). Quickshell's
+  `PamContext.abort()` does exactly that, and stock iNiR aborted every 10 s and on password unlock. So the lock screen
+  (`LockContext.qml`, patched via `apply.py`) verifies through `inir-patches/fprint-verify.py` instead, which always does
+  VerifyStop + Release on SIGTERM. Don't test with `timeout fprintd-verify`: that wedges it too. The
+  `fpi_ssm_mark_failed: assertion 'machine != NULL'` line on every open is harmless. Root side lives in
+  `inir-patches/install-fprint-fix.sh` (suspend/resume mask units, `fprint-reset`, `fprintd-recover.service` + a polkit rule
+  letting this user start only that unit); the lock screen starts the recovery if it still finds the sensor claimed.
+  Manual fix: `systemctl start fprintd-recover.service` (no password) or `sudo fprint-reset`.
 - Audio: laptop speakers (Ryzen HD Audio) + **Razer USB Sound Card** headset dongle (1532:0529). On 2026-11-10 21:54 the Razer
   dropped off USB and failed to re-init (-110 timeouts), one second after the ELAN fingerprint reader (usb 1-4) reset; Chrome
   showed "Audio renderer error". Fix: replug (worked on port 1-1), or `wpctl set-default <id>` to the speakers. Watch for a repeat.

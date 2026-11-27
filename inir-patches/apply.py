@@ -10,6 +10,7 @@ import sys
 
 HOME = os.path.expanduser("~")
 SVC = f"{HOME}/.config/quickshell/inir/services"
+LOCK = f"{HOME}/.config/quickshell/inir/modules/shared/lock"
 PLUG = f"{HOME}/.local/share/inir/plugins/ii"
 
 PATCHES = []
@@ -369,6 +370,151 @@ patch(f"{PLUG}/sidebarLeft/widgets/ContextCard.qml", "Local patch: US AQI next t
                     Item { Layout.fillWidth: true }
 """),
 ], "left sidebar: US AQI stat")
+
+# ── lock/LockContext.qml & Lock.qml: pause fprintd across sleep + exponential backoff ───────────
+patch(f"{LOCK}/LockContext.qml", "Local patch: suppress fingerprint PAM across suspend/resume", [
+    ("""    function resetClearTimer() {
+        passwordClearTimer.restart();
+    }
+
+    function reset() {
+        root.resetTargetAction();
+        root.clearText();
+        root.unlockInProgress = false;
+        stopFingerPam();
+        if (GlobalStates.screenLocked)
+            Qt.callLater(root.tryFingerUnlock);
+    }""", """    function resetClearTimer() {
+        passwordClearTimer.restart();
+        if (GlobalStates.screenLocked && !root.sleeping && !fingerPam.active && !fingerprintRetryTimer.running)
+            root.rearmFingerUnlock();
+    }
+
+    function reset() {
+        root.resetTargetAction();
+        root.clearText();
+        root.unlockInProgress = false;
+        root.fingerFailures = 0;
+        stopFingerPam();
+        if (GlobalStates.screenLocked && !root.sleeping)
+            Qt.callLater(root.tryFingerUnlock);
+    }"""),
+    ("""    function tryFingerUnlock() {
+        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || fingerPam.active)
+            return;
+        fingerprintRetryTimer.stop();
+        if (!fingerPam.start())
+            fingerprintRetryTimer.restart();
+    }""", """    // Local patch: suppress fingerprint PAM across suspend/resume and back off on repeated errors
+    // so a wedged or masked fprintd isn't hammered every 750 ms forever.
+    property bool sleeping: false
+    property int fingerFailures: 0
+    readonly property int maxFingerFailures: 8
+
+    function scheduleFingerRetry() {
+        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || root.sleeping)
+            return;
+        if (root.fingerFailures >= root.maxFingerFailures)
+            return;
+        fingerprintRetryTimer.interval = Math.min(12000, 750 * Math.pow(2, root.fingerFailures));
+        root.fingerFailures += 1;
+        fingerprintRetryTimer.restart();
+    }
+
+    function rearmFingerUnlock() {
+        root.fingerFailures = 0;
+        root.tryFingerUnlock();
+    }
+
+    function tryFingerUnlock() {
+        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || root.sleeping || fingerPam.active)
+            return;
+        fingerprintRetryTimer.stop();
+        if (!fingerPam.start())
+            root.scheduleFingerRetry();
+    }"""),
+    ("""        onCompleted: result => {
+            if (result == PamResult.Success) {
+                fingerprintRetryTimer.stop();
+                root.unlocked(root.targetAction);
+            } else if (GlobalStates.screenLocked && root.fingerprintsConfigured) {
+                // Failed scans, PAM errors and max-tries completions are all
+                // recoverable while the lock remains active. Retry through a
+                // timer so a broken device/PAM stack cannot create a tight loop.
+                fingerprintRetryTimer.restart();
+            }
+        }""", """        onCompleted: result => {
+            if (result == PamResult.Success) {
+                fingerprintRetryTimer.stop();
+                root.fingerFailures = 0;
+                root.unlocked(root.targetAction);
+            } else if (GlobalStates.screenLocked && root.fingerprintsConfigured && !root.sleeping) {
+                // Failed scans, PAM errors and max-tries completions are all
+                // recoverable while the lock remains active. Retry through a
+                // timer so a broken device/PAM stack cannot create a tight loop.
+                root.scheduleFingerRetry();
+            }
+        }"""),
+], "lock context: fingerprint sleep guard + retry backoff")
+
+# ── lock/LockContext.qml: fingerprint via fprint-verify.py helper + wedged-fprintd recovery ─────
+# Quickshell PamContext.abort() kills the PAM child mid-scan, and the Elan MOC driver never finishes
+# the cancel, leaving fprintd "already claimed". The helper always VerifyStop+Release on SIGTERM.
+# Must come after the "sleep guard + retry backoff" patch above. Root side: install-fprint-fix.sh.
+patch(f"{LOCK}/LockContext.qml", "Local patch: verify through fprintd directly", [
+    ('    function resetClearTimer() {\n        passwordClearTimer.restart();\n        if (GlobalStates.screenLocked && !root.sleeping && !fingerPam.active && !fingerprintRetryTimer.running)\n            root.rearmFingerUnlock();\n    }\n',
+     '    function resetClearTimer() {\n        passwordClearTimer.restart();\n        if (GlobalStates.screenLocked && !root.sleeping && !fingerProc.running && !fingerprintRetryTimer.running)\n            root.rearmFingerUnlock();\n    }\n'),
+    ('        root.unlockInProgress = false;\n        root.fingerFailures = 0;\n        stopFingerPam();\n        if (GlobalStates.screenLocked && !root.sleeping)\n            Qt.callLater(root.tryFingerUnlock);\n',
+     '        root.unlockInProgress = false;\n        root.fingerFailures = 0;\n        // Local patch: keep a running fingerprint scan alive; only start one if none is running.\n        if (GlobalStates.screenLocked && !root.sleeping)\n            Qt.callLater(root.tryFingerUnlock);\n'),
+    ('\n    function tryFingerUnlock() {\n        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || root.sleeping || fingerPam.active)\n            return;\n        fingerprintRetryTimer.stop();\n        if (!fingerPam.start())\n            root.scheduleFingerRetry();\n    }\n\n    function stopFingerPam() {\n        fingerprintRetryTimer.stop();\n        if (fingerPam.active)\n            fingerPam.abort();\n    }\n\n',
+     '\n    function tryFingerUnlock() {\n        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || root.sleeping || fingerProc.running || fingerRecoverProc.running)\n            return;\n        fingerprintRetryTimer.stop();\n        root.fingerStartedAt = Date.now();\n        fingerProc.running = true;\n    }\n\n    // Local patch: recover a wedged fprintd. If the sensor is left "already claimed"\n    // (e.g. by a client killed mid-scan), start fprintd-recover.service (USB reset +\n    // fprintd restart; a polkit rule lets this user start only that unit).\n    property real fingerStartedAt: 0\n    property int fingerQuickFails: 0\n    property real lastFingerRecover: 0\n\n    function recoverFingerprint() {\n        if (fingerRecoverProc.running || Date.now() - root.lastFingerRecover < 30000)\n            return false;\n        console.warn("[LockContext] fingerprint sensor wedged, recovering fprintd");\n        root.lastFingerRecover = Date.now();\n        fingerRecoverProc.running = true;\n        return true;\n    }\n\n    Process {\n        id: fingerRecoverProc\n        command: ["systemctl", "start", "--no-ask-password", "fprintd-recover.service"]\n        onExited: (exitCode, exitStatus) => {\n            root.fingerQuickFails = 0;\n            root.fingerFailures = 0;\n            if (exitCode !== 0)\n                console.warn("[LockContext] fprintd-recover.service failed: " + exitCode);\n            fingerprintRetryTimer.interval = 1000;\n            fingerprintRetryTimer.restart();\n        }\n    }\n\n    function stopFingerPam() {\n        fingerprintRetryTimer.stop();\n        // SIGTERM lets the helper VerifyStop + Release; killing a PAM child mid-scan wedged fprintd.\n        if (fingerProc.running)\n            fingerProc.signal(15);\n    }\n\n'),
+    ('    }\n\n    PamContext {\n        id: fingerPam\n\n        configDirectory: "pam"\n        config: "fprintd.conf"\n\n        onCompleted: result => {\n            if (result == PamResult.Success) {\n                fingerprintRetryTimer.stop();\n                root.fingerFailures = 0;\n                root.unlocked(root.targetAction);\n            } else if (GlobalStates.screenLocked && root.fingerprintsConfigured && !root.sleeping) {\n                // Failed scans, PAM errors and max-tries completions are all\n                // recoverable while the lock remains active. Retry through a\n                // timer so a broken device/PAM stack cannot create a tight loop.\n                root.scheduleFingerRetry();\n            }\n        }\n    }\n',
+     '    }\n\n    // Local patch: verify through fprintd directly (helper always stops the scan cleanly).\n    // Exit codes: 0 match, 1 stopped, 2 device error, 3 sensor already claimed, 4 no device.\n    Process {\n        id: fingerProc\n        command: ["/usr/bin/python3", "-I", Quickshell.env("HOME") + "/.config/inir-patches/fprint-verify.py"]\n        onExited: (exitCode, exitStatus) => {\n            if (exitCode === 0) {\n                fingerprintRetryTimer.stop();\n                root.fingerFailures = 0;\n                root.fingerQuickFails = 0;\n                if (GlobalStates.screenLocked)\n                    root.unlocked(root.targetAction);\n                return;\n            }\n            if (exitCode === 1 || !GlobalStates.screenLocked || !root.fingerprintsConfigured || root.sleeping)\n                return;\n            console.warn("[LockContext] fingerprint helper exited " + exitCode);\n            if (exitCode === 3 && root.recoverFingerprint())\n                return;\n            // Device errors that end within a few seconds, repeatedly, also mean a wedged fprintd.\n            root.fingerQuickFails = (Date.now() - root.fingerStartedAt < 10000) ? root.fingerQuickFails + 1 : 0;\n            if (root.fingerQuickFails >= 3 && exitCode === 2 && root.recoverFingerprint())\n                return;\n            root.scheduleFingerRetry();\n        }\n    }\n'),
+], "lock context: fprintd helper + wedged-fprintd recovery")
+
+patch(f"{LOCK}/Lock.qml", "Local patch: stop fingerprint PAM before locking for sleep", [
+    ("""            function onScreenLockedChanged() {
+                if (GlobalStates.screenLocked) {
+                    SystemInfo.refreshIdentity();
+                    lockContext.reset();
+                    lockContext.tryFingerUnlock();
+                }
+            }""", """            function onScreenLockedChanged() {
+                if (GlobalStates.screenLocked) {
+                    SystemInfo.refreshIdentity();
+                    lockContext.reset();
+                } else {
+                    lockContext.sleeping = false;
+                    lockContext.stopFingerPam();
+                }
+            }"""),
+    ("""            lockActivateDelay.stop();
+            if (!GlobalStates.screenLocked)
+                GlobalStates.screenLocked = true;
+            return lock.secure ? "secure" : "locking";""", """            // Local patch: stop fingerprint PAM before locking for sleep so fprintd isn't mid-scan during s2idle
+            lockContext.sleeping = true;
+            lockContext.stopFingerPam();
+            lockActivateDelay.stop();
+            if (!GlobalStates.screenLocked)
+                GlobalStates.screenLocked = true;
+            return lock.secure ? "secure" : "locking";"""),
+    ("""        function focus(): void {
+            // swayidle calls this after logind resumes. Besides restoring lock
+            // focus, broadcast the lifecycle event so persistent layer-shell
+            // hosts can renegotiate native focus/input state.
+            Idle.notifyResumed();
+            lockContext.shouldReFocus();
+        }""", """        function focus(): void {
+            // swayidle calls this after logind resumes. Besides restoring lock
+            // focus, broadcast the lifecycle event so persistent layer-shell
+            // hosts can renegotiate native focus/input state.
+            Idle.notifyResumed();
+            lockContext.sleeping = false;
+            lockContext.rearmFingerUnlock();
+            lockContext.shouldReFocus();
+        }"""),
+], "lock: stop fingerprint before sleep, rearm on resume")
+
 
 def main():
     failed = 0

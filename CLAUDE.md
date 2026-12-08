@@ -44,7 +44,14 @@ This repo is my `~/.config`. I use it for three things:
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 
 ## Desktop stack
-waybar (bar) · mako (notifications) · fuzzel (launcher, clipboard picker) · hyprpaper (wallpaper) · hypridle + hyprlock (idle/lock) · cliphist · nm-applet · grim + slurp + swappy (screenshots) · wpctl / playerctl / brightnessctl (hardware keys) · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
+**Caelestia shell** (since 2026-12-08: bar, notifications, launcher, dashboard, sidebar, wallpaper + Material You colors; replaced waybar/mako/hyprpaper/fuzzel launcher).
+Started by `caelestia shell -d` in `hypr/config/autostart.lua`; restart `caelestia shell -r`, log `caelestia shell -l`, IPC list `caelestia shell -s`.
+Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shift+Escape session menu. Wallpaper: `caelestia wallpaper -f <img>`.
+Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Caelestia dotfiles installer (it would overwrite the Lua Hypr config).
+The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.
+On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
+Kept: hypridle + hyprlock (lock is hyprlock, not Caelestia's, to stay away from the Quickshell PAM/fprintd wedge) · cliphist (Super+V via fuzzel) · nm-applet · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
+To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
 
 **Noctalia was removed** (replaced by the stack above). It's still installed and `noctalia/` is still tracked, but don't add `noctalia msg` calls back.
 

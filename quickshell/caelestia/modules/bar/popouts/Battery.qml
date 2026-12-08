@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -58,6 +59,27 @@ Column {
 
     StyledText {
         text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Remaining: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("No battery detected")
+    }
+
+    // Battery wear: current full capacity vs design capacity, plus charge cycles (from sysfs)
+    StyledText {
+        id: healthText
+        property string info: ""
+        visible: UPower.displayDevice.isLaptopBattery && info !== ""
+        text: info
+        color: Colours.palette.m3onSurfaceVariant
+
+        Process {
+            running: true
+            command: ["sh", Quickshell.env("HOME") + "/.config/battery-limit/health.sh"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const [pct, cycles] = text.trim().split(" ");
+                    if (pct && pct !== "?")
+                        healthText.info = `Health: ${pct}%` + (+cycles ? ` · ${cycles} cycles` : "");
+                }
+            }
+        }
     }
 
     StyledText {

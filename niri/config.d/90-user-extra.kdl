@@ -67,3 +67,5 @@ spawn-at-startup "/home/coupdefri/.local/bin/ai-dash"
 // Chrome colour is one shared policy file; Hyprland writes Caelestia's colour into it
 // (hypr/scripts/chrome-theme.sh), so put iNiR's back at niri login.
 spawn-at-startup "bash" "-c" "~/.config/quickshell/inir/scripts/colors/modules/40-chrome.sh"
+// Same for Qt/KDE/GTK app colours (Hyprland writes Caelestia's via hypr/scripts/app-theme.sh): iNiR's back at niri login.
+spawn-at-startup "bash" "-c" "~/.config/quickshell/inir/scripts/colors/apply-gtk-theme.sh"

@@ -96,6 +96,11 @@ which uses a custom Lua `grid` layout (`hl.layout.register` in `hypr/config/misc
 btop there runs with a temp copy of btop.conf using Caelestia's `caelestia.theme` (btop.conf itself stays on iNiR's ii-auto for niri).
 AI usage panel `hypr/scripts/ai-usage.py` (needs `python-rich`: run `sudo pacman -D --asexplicit python-rich && pkglist/update.sh` so a restore keeps it; btop-styled, reads the btop theme; Antigravity in Google blues): data from
 pinned tokscale 4.25.0 in `~/.local/share/tokscale` (`npm i --prefix ~/.local/share/tokscale --save-exact tokscale@<ver>`, only after reviewing a release) JSON (`usage` = real Claude/Antigravity plan limits via their local logins; never run `tokscale login/submit`).
+**App colours (Qt/KDE/GTK)** follow Caelestia in Hyprland: `hypr/scripts/app-theme.sh` converts Caelestia's scheme.json into iNiR's colors.json
+(temp `XDG_STATE_HOME`) and runs iNiR's own writer `quickshell/inir/scripts/colors/apply-gtk-theme.sh` (kdeglobals, `color-schemes/Darkly.colors`,
+`iNiR-qtct.conf` for qt6ct, GTK css). Runs at Hyprland start and in Caelestia's theme postHook; niri's `90-user-extra.kdl` runs iNiR's writer at login
+to put iNiR's colours back. Dolphin needs `[UiSettings] ColorScheme=Darkly` in `dolphinrc` (untracked; it was `BreezeDark`, which ignores both shells;
+empty falls back to a light scheme). Qt apps pick up new colours on restart.
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

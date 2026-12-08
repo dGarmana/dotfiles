@@ -70,7 +70,7 @@ Login screen (SDDM): `caelestia-sddm-locklike-git` theme, `/etc/sddm.conf.d/cael
 `99-inir-theme.conf` = `ii-pixel`, so it wins; delete caelestia.conf to go back). Wallpaper/colours are copied into the theme by root
 `/usr/share/sddm/themes/caelestia/scripts/sync.sh`, run automatically by the `postHook`s in `caelestia/cli.json` (`sudo -n ... --posthook`),
 allowed by `/etc/sudoers.d/caelestia-sddm-sync` (only that script with exactly `--posthook`). Manual: `sudo .../sync.sh`.
-Colour template: `caelestia/templates/sddm-theme.conf`. Preview without logging out: see the theme's INSTALLATION.md (`sddm-greeter-qt6 --test-mode`).
+Colour + options template: `caelestia/templates/sddm-theme.conf` (edit THIS, not the root-owned theme.conf; `enableWelcomeMessage=false` = straight to the password box). Changes reach SDDM on the next colour change, or run `caelestia wallpaper -f "$(caelestia shell wallpaper get)"`. Preview without logging out: see the theme's INSTALLATION.md (`sddm-greeter-qt6 --test-mode`).
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

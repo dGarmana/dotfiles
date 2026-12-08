@@ -7,4 +7,6 @@ Target = caelestia-shell
 [Action]
 Description = Re-applying local Caelestia shell patches (AQI, clocks, battery, audio, OSD, auto-DND)...
 When = PostTransaction
+Depends = patch
+Depends = python
 Exec = /usr/bin/python3 -I /usr/local/bin/caelestia-shell-patches

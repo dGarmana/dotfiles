@@ -8,7 +8,7 @@
  import Quickshell.Services.Notifications
  import Caelestia
  import Caelestia.Config
-@@ -30,8 +31,20 @@
+@@ -30,8 +31,24 @@
          return false;
      }
  
@@ -19,8 +19,12 @@
 +        target: Hyprland
 +
 +        function onRawEvent(event: HyprlandEvent): void {
-+            if (event.name === "screencast")
++            if (event.name === "screencast") {
 +                root.screenSharing = event.data.split(",")[0] === "1";
++                if (root.screenSharing)
++                    for (const n of root.popups)
++                        n.popup = false; // hide popups already on screen too
++            }
 +        }
 +    }
 +

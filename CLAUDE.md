@@ -177,8 +177,12 @@ would override /etc/xdg and stop receiving updates and patches). All edits live 
 `apply.py` (anchor patches: AQI, clocks) + `diffs/*.patch` (unified diffs, one per feature). `install.sh` installs them to
 `/usr/local/bin/caelestia-shell-patches` + `/usr/local/share/caelestia-shell-patches/diffs`, and a pacman hook re-applies them after every
 caelestia-shell update. A FAILED patch means upstream changed that file; the shell still runs, just without that feature.
-To change a feature: edit the file in /etc/xdg (sudo) or a scratch copy, regenerate its diff with `diff -u --label a/<rel> --label b/<rel>`,
-then re-run `install.sh`.
+To change a feature: rebuild the stock tree (copy /etc/xdg, `patch -R` the diffs in reverse order), edit a scratch copy, and regenerate
+the diff from stock (`diff -u --label a/<rel> --label b/<rel>`; new files use `--label /dev/null`). Preview with the repo's `apply.py <copy>`
+(it prefers its sibling `diffs/`). To install a CHANGED diff, first reinstall caelestia-shell and delete `scripts/audioinfo.py` (stock files),
+then run `install.sh`: apply.py only knows "this exact diff applied" or "stock", so an older applied version just reports FAILED and keeps running.
+Diffs apply with no fuzz (-F0). After a caelestia-shell upgrade, check `caelestia shell -l` too: a diff can apply cleanly yet break QML
+if upstream renamed something it uses.
 Features in the diffs:
 - **Music panel** (Super+Shift+D → Media): audio-format chips (rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency),
   from `scripts/audioinfo.py` (pw-dump + ffprobe for local files). Browsers don't expose bitrate over MPRIS.

@@ -43,7 +43,7 @@
      StyledText {
          text: {
              const dev = UPower.displayDevice;
-@@ -78,6 +103,79 @@
+@@ -78,6 +103,84 @@
          }
      }
  
@@ -61,7 +61,9 @@
 +        }
 +
 +        StyledSwitch {
++            id: limitSwitch
 +            checked: limitRow.limitOn
++            enabled: !setLimit.running
 +            onToggled: {
 +                setLimit.command = ["sudo", "-n", "/usr/local/bin/battery-limit", checked ? "on" : "off"];
 +                setLimit.running = true;
@@ -73,7 +75,10 @@
 +            running: true
 +            command: ["sh", "-c", "cat '/sys/class/firmware-attributes/hp-bioscfg/attributes/Battery Health Manager/current_value'"]
 +            stdout: StdioCollector {
-+                onStreamFinished: limitRow.limitOn = text.trim() === "Maximize Battery Health Management"
++                onStreamFinished: {
++                    limitRow.limitOn = text.trim() === "Maximize Battery Health Management";
++                    limitSwitch.checked = limitRow.limitOn; // re-sync even if the value didn't change (failed sudo)
++                }
 +            }
 +        }
 +

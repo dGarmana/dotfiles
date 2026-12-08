@@ -20,7 +20,10 @@ Diff patches (diffs/*.patch, unified diffs against the stock files, applied with
   audio-app-mixer            bar volume popup: per-app sliders
   osd-app-sliders            volume OSD: Android-style "more" button with per-app sliders
   notifs-auto-dnd            hide notification popups while screen sharing
-Diffs are read from /usr/local/share/caelestia-shell-patches/diffs (installed copy) or ./diffs next to this script.
+Diffs are read from ./diffs next to this script if present (repo checkout), else /usr/local/share/caelestia-shell-patches/diffs.
+They apply with no fuzz (-F0), so changed upstream context FAILS instead of landing in the wrong place.
+A diff is either fully applied ("already") or applies to the stock file ("OK"); an OLDER version of a diff is neither,
+so after changing a diff, reinstall caelestia-shell (stock files) and delete scripts/audioinfo.py before applying.
 """
 import os, sys
 
@@ -162,7 +165,7 @@ def diffpatch(path):
     name = os.path.basename(path)[:-len(".patch")]
     def run(*args):
         with open(path) as f:
-            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "--no-backup-if-mismatch", *args],
+            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "-F0", "--no-backup-if-mismatch", *args],
                                   stdin=f, capture_output=True).returncode == 0
     if run("-R", "--dry-run"):
         print(f"already {name}")
@@ -172,7 +175,8 @@ def diffpatch(path):
         print(f"FAILED  {name}: upstream changed the patched code"); failed = True
 
 here = os.path.dirname(os.path.realpath(__file__))
-for d in ("/usr/local/share/caelestia-shell-patches/diffs", os.path.join(here, "diffs")):
+# The diffs next to this script win (repo checkout, for previews); the installed copy has none there.
+for d in (os.path.join(here, "diffs"), "/usr/local/share/caelestia-shell-patches/diffs"):
     if os.path.isdir(d):
         for p in sorted(glob.glob(os.path.join(d, "*.patch"))):
             diffpatch(p)

@@ -12,6 +12,15 @@ Patches:
   lock-feelslike  modules/lock/weather/BriefInfo.qml: upstream bug, "Feels like" showed the real temperature
   lock-colon      modules/lock/center/Clock.qml: "14:50" instead of "14 50" on the lock screen
   bar-colon       modules/bar/components/Clock.qml: sideways ":" (two small dots) between the stacked hour and minute
+
+Diff patches (diffs/*.patch, unified diffs against the stock files, applied with `patch -p1`; each one is all-or-nothing):
+  media-audio-info(-script)  music panel audio-format chips + scripts/audioinfo.py
+  battery-popup              bar battery popup: health/cycles, wattage, 80% limit switch, top CPU apps
+  battery-dashboard          dashboard battery tank: health + cycles, wattage
+  audio-app-mixer            bar volume popup: per-app sliders
+  osd-app-sliders            volume OSD: Android-style "more" button with per-app sliders
+  notifs-auto-dnd            hide notification popups while screen sharing
+Diffs are read from /usr/local/share/caelestia-shell-patches/diffs (installed copy) or ./diffs next to this script.
 """
 import os, sys
 
@@ -145,5 +154,28 @@ patch("bar-colon", "modules/bar/components/Clock.qml", "shell-patches: bar colon
             Layout.alignment: Qt.AlignHCenter
             text: Time.minuteStr
 ''')
+
+import glob, subprocess
+
+def diffpatch(path):
+    global failed
+    name = os.path.basename(path)[:-len(".patch")]
+    def run(*args):
+        with open(path) as f:
+            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "--no-backup-if-mismatch", *args],
+                                  stdin=f, capture_output=True).returncode == 0
+    if run("-R", "--dry-run"):
+        print(f"already {name}")
+    elif run("-N", "--dry-run") and run("-N"):
+        print(f"OK      {name}")
+    else:
+        print(f"FAILED  {name}: upstream changed the patched code"); failed = True
+
+here = os.path.dirname(os.path.realpath(__file__))
+for d in ("/usr/local/share/caelestia-shell-patches/diffs", os.path.join(here, "diffs")):
+    if os.path.isdir(d):
+        for p in sorted(glob.glob(os.path.join(d, "*.patch"))):
+            diffpatch(p)
+        break
 
 sys.exit(1 if failed else 0)

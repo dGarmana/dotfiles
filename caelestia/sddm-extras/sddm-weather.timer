@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the SDDM login screen weather every 30 minutes
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -170,3 +170,11 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
   `autostart/nm-applet.desktop` only. Wallpapers (`~/Pictures/Wallpapers`) are not in git.
   Root-side installs are reproducible from this repo: `caelestia/shell-patches/install.sh`, `caelestia/sddm-extras/install.sh`
   (the SDDM sudoers rule + theme come from the steps in the "Login screen (SDDM)" note).
+
+## Caelestia music-panel audio info (2026-12-08)
+The whole shell is **copied** from `/etc/xdg/quickshell/caelestia` to `~/.config/quickshell/caelestia` (user copy wins), so package
+updates no longer reach it. Only the edited files are tracked (force-added): `modules/dashboard/media/Details.qml` (audio-format chips:
+rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency; tighter margins so the fixed-height panel fits) and `scripts/audioinfo.py`
+(reads pw-dump + ffprobe for local files). After a caelestia-shell update: re-copy from /etc/xdg, then `git checkout` those two files.
+Browsers don't expose bitrate over MPRIS, so kb/s only shows for local files.
+`pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate instead of resampling to 48 kHz.

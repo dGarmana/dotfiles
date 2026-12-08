@@ -40,3 +40,6 @@
 !/niri/config.d/
 /niri/config.d/*
 !/niri/config.d/90-user-extra.kdl
+# PipeWire user overrides (sample-rate switching)
+!/pipewire/
+# quickshell: full Caelestia copy lives here (overrides /etc/xdg), only my edited files are tracked (force-added)

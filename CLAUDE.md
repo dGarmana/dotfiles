@@ -35,7 +35,7 @@ This repo is my `~/.config`. I use it for three things:
 - **iNiR volume protection** (`audio.protection` in `inir/config.json`: maxAllowedIncrease 10, maxAllowed 100) rejects any single
   volume increase over 10%: a jump like 4% → 40% snaps back. Kept on purpose; raise volume in steps (`wpctl set-volume @DEFAULT_AUDIO_SINK@ 8%+`).
 - Hyprland **0.57+ with the Lua config** (`hypr/hyprland.lua` → `hypr/config/*.lua`). Not the old `hyprland.conf` format.
-- Started via UWSM. Apps launched from binds use `launchPrefix = "uwsm app -- "`.
+- Meant to start via UWSM ("Hyprland (uwsm)" at SDDM). If the plain "Hyprland" session is picked, `~/.config/uwsm/env` is NOT read, so the key Qt vars (`QT_QPA_PLATFORMTHEME=qt6ct` etc.) are duplicated with `hl.env` in `hypr/config/environment.lua` (missing → pink/black missing-icon squares in Caelestia). When restarting Caelestia from a shell, pass `QT_QPA_PLATFORMTHEME=qt6ct` or icons break. Apps launched from binds use `launchPrefix = "uwsm app -- "`.
 - Keyboard layout is **US** (system, Hyprland default, niri `layout "us"`). The "AZERTY fix" `digitCode()` in
   `hypr/config/binds.lua` is stock CachyOS code that binds number keys by keycode; it works on any layout.
 - Shortcuts differ between sessions (e.g. lock is `Super+L` in Hyprland but `Super+Alt+L` in niri, where `Super+L` = focus right).

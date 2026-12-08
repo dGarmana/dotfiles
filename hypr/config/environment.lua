@@ -8,3 +8,10 @@
 -- hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia") -- force GBM as a backend
 -- hl.env("LIBVA_DRIVER_NAME", "nvidia") -- Hardware acceleration on NVIDIA GPUs
 -- hl.env("__GL_GSYNC_ALLOWED", "1") -- Controls if G-Sync capable monitors should use Variable Refresh Rate (VRR)
+
+-- Also set here (not only in ~/.config/uwsm/env) so they apply when logging in with the
+-- plain "Hyprland" session too. Without QT_QPA_PLATFORMTHEME, Qt apps (Caelestia, Dolphin)
+-- miss the Papirus-Dark icon theme and show pink/black "missing icon" squares.
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")

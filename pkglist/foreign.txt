@@ -7,6 +7,7 @@ ai.storyteller.wordcraft
 android-studio
 bibata-cursor-theme-bin
 caelestia-cli
+caelestia-sddm-locklike-git
 caelestia-shell
 darkly-bin
 google-chrome

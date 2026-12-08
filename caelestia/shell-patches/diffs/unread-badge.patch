@@ -57,22 +57,24 @@
      readonly property alias session: session
      readonly property alias sessionWrapper: sessionWrapper
      readonly property alias launcher: launcher
-@@ -61,6 +64,65 @@
+@@ -61,6 +64,105 @@
          }
      }
  
-+    // shell-patches: unread badge. A tab that bulges out of the right screen frame (drawn as a blob in
-+    // ContentWindow, like the drawers), a quarter of the way down: below title bars, above the volume OSD.
-+    // Focused monitor only; hidden while popups/sidebar are showing or the screen is shared.
++    // shell-patches: unread badge. Bulges down from the top frame at the top-right corner (its own blob in
++    // ContentWindow, so it melts into the frame and into the popup stack below it). Popups that time out
++    // shrink up into it and the count pops. Stays visible while popups show (they stack under it).
++    // Focused monitor only; hidden while the sidebar is open or the screen is shared.
 +    // Always shown while Do Not Disturb is on (muted bell), so DND can't be forgotten.
 +    Item {
 +        id: unreadBadge
 +
 +        readonly property bool shouldShow: Hypr.focusedMonitor?.name === root.screen.name
-+            && !root.screenState.sidebar && Notifs.popups.length === 0 && !Notifs.screenSharing
++            && !root.screenState.sidebar && !Notifs.screenSharing
 +            && (Notifs.unreadCount > 0 || Notifs.dnd)
 +        readonly property color fg: Notifs.unreadCritical ? Colours.palette.m3error : Colours.palette.m3onSurface
 +        property real shown: shouldShow ? 1 : 0
++        property int lastCount: Notifs.unreadCount
 +
 +        Behavior on shown {
 +            Anim {
@@ -82,22 +84,33 @@
 +
 +        anchors.right: parent.right
 +        anchors.top: parent.top
-+        anchors.topMargin: parent.height * 0.22
-+        implicitWidth: (badgeCol.implicitWidth + Tokens.padding.large * 2) * shown
-+        implicitHeight: badgeCol.implicitHeight + Tokens.padding.large * 2
++        implicitWidth: badgeRow.implicitWidth + Tokens.padding.large * 2
++        implicitHeight: (badgeRow.implicitHeight + Tokens.padding.medium * 2) * shown
 +        visible: shown > 0
 +        clip: true
 +
-+        Column {
-+            id: badgeCol
++        Connections {
++            target: Notifs
 +
-+            anchors.verticalCenter: parent.verticalCenter
-+            x: Tokens.padding.large
++            function onUnreadCountChanged(): void {
++                if (Notifs.unreadCount > unreadBadge.lastCount)
++                    bump.restart(); // the number changes when the popup lands (end of the pause)
++                else
++                    unreadBadge.lastCount = Notifs.unreadCount;
++            }
++        }
++
++        Row {
++            id: badgeRow
++
++            anchors.horizontalCenter: parent.horizontalCenter
++            anchors.bottom: parent.bottom
++            anchors.bottomMargin: Tokens.padding.medium
 +            opacity: unreadBadge.shown
-+            spacing: 2
++            spacing: Tokens.spacing.small
 +
 +            MaterialIcon {
-+                anchors.horizontalCenter: parent.horizontalCenter
++                anchors.verticalCenter: parent.verticalCenter
 +                text: Notifs.dnd ? "notifications_paused" : Notifs.unreadCritical ? "notification_important" : "notifications"
 +                fill: 1
 +                fontStyle: Tokens.font.icon.medium
@@ -105,11 +118,38 @@
 +            }
 +
 +            StyledText {
-+                anchors.horizontalCenter: parent.horizontalCenter
-+                visible: Notifs.unreadCount > 0
-+                text: Notifs.unreadCount > 9 ? "9+" : Notifs.unreadCount
-+                font: Tokens.font.label.large
++                id: countText
++
++                anchors.verticalCenter: parent.verticalCenter
++                visible: unreadBadge.lastCount > 0
++                text: unreadBadge.lastCount > 9 ? "9+" : unreadBadge.lastCount
++                font: Tokens.font.title.medium
 +                color: unreadBadge.fg
++
++                SequentialAnimation {
++                    id: bump
++
++                    PauseAnimation {
++                        duration: Tokens.anim.durations.normal // land with the collapsing popup
++                    }
++                    ScriptAction {
++                        script: unreadBadge.lastCount = Notifs.unreadCount
++                    }
++                    NumberAnimation {
++                        target: countText
++                        property: "scale"
++                        to: 1.5
++                        duration: 120
++                        easing.type: Easing.OutCubic
++                    }
++                    NumberAnimation {
++                        target: countText
++                        property: "scale"
++                        to: 1
++                        duration: 260
++                        easing.type: Easing.OutBack
++                    }
++                }
 +            }
 +        }
 +
@@ -123,16 +163,23 @@
      Notifications.Wrapper {
          id: notifications
  
+@@ -72,6 +174,7 @@
+ 
+         anchors.top: parent.top
+         anchors.right: parent.right
++        extraTop: unreadBadge.height // shell-patches: unread badge, popups stack below it
+     }
+ 
+     Item {
 --- a/modules/drawers/Regions.qml
 +++ b/modules/drawers/Regions.qml
-@@ -61,6 +61,12 @@
+@@ -61,6 +61,11 @@
          height: panel.height + root.borderThickness
      }
  
 +    // shell-patches: unread badge
 +    R {
 +        panel: root.panels.unreadBadge
-+        width: panel.width + root.borderThickness
 +    }
 +
      R {
@@ -155,3 +202,102 @@
          PanelBg {
              id: notifsBg
  
+--- a/modules/notifications/Wrapper.qml
++++ b/modules/notifications/Wrapper.qml
+@@ -10,15 +10,17 @@
+     property alias sessionPanel: content.sessionPanel
+     property alias utilitiesPanel: content.utilitiesPanel
+ 
++    property real extraTop: 0 // shell-patches: unread badge
++
+     visible: height > 0
+-    anchors.topMargin: -5
++    anchors.topMargin: -5 + extraTop
+     implicitWidth: Math.max(sidebarPanel.width, content.implicitWidth)
+     implicitHeight: content.implicitHeight
+ 
+     Content {
+         id: content
+ 
+-        anchors.topMargin: -root.anchors.topMargin
++        anchors.topMargin: 5
+         screenState: root.screenState
+     }
+ }
+--- a/modules/notifications/Content.qml
++++ b/modules/notifications/Content.qml
+@@ -156,7 +156,60 @@
+         implicitWidth: notif.implicitWidth
+         implicitHeight: notif.implicitHeight + (idx === 0 ? 0 : Tokens.spacing.medium)
+ 
+-        ListView.onRemove: removeAnim.start()
++        // shell-patches: unread badge. A timed-out popup (still unread, not closed) collapses up into the badge.
++        ListView.onRemove: (modelData && modelData.unread && !modelData.closed) ? collapseAnim.start() : removeAnim.start()
++
++        SequentialAnimation {
++            id: collapseAnim
++
++            PropertyAction {
++                target: wrapper
++                property: "ListView.delayRemove"
++                value: true
++            }
++            PropertyAction {
++                target: wrapper
++                property: "enabled"
++                value: false
++            }
++            PropertyAction {
++                target: wrapper
++                property: "z"
++                value: 1
++            }
++            ParallelAnimation {
++                Anim {
++                    target: notifClip
++                    property: "scale"
++                    to: 0.1
++                    duration: Tokens.anim.durations.normal
++                    easing: Tokens.anim.emphasized
++                }
++                Anim {
++                    target: notifClip
++                    property: "y"
++                    to: -wrapper.y - notifClip.height / 2
++                    duration: Tokens.anim.durations.normal
++                    easing: Tokens.anim.emphasized
++                }
++                Anim {
++                    target: notifClip
++                    property: "opacity"
++                    to: 0
++                    duration: Tokens.anim.durations.normal
++                }
++            }
++            PropertyAction {
++                target: wrapper
++                property: "implicitHeight"
++                value: 0
++            }
++            PropertyAction {
++                target: wrapper
++                property: "ListView.delayRemove"
++                value: false
++            }
++        }
+ 
+         SequentialAnimation {
+             id: removeAnim
+@@ -196,8 +249,10 @@
+         }
+ 
+         ClippingRectangle {
+-            anchors.top: parent.top
+-            anchors.topMargin: wrapper.idx === 0 ? 0 : Tokens.spacing.medium
++            id: notifClip
++
++            transformOrigin: Item.TopRight
++            y: wrapper.idx === 0 ? 0 : Tokens.spacing.medium
+ 
+             color: "transparent"
+             radius: notif.radius

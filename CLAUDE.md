@@ -186,10 +186,12 @@ Features in the diffs:
 - **Battery popup**: health + cycles, wattage, "80% charge limit" switch, top 3 apps by live CPU.
 - **Dashboard battery tank**: health and cycles on separate lines, wattage.
 - **Volume popup**: per-app sliders. **Volume OSD** (right edge): "⋯" expands Android-style per-app sliders.
-- **Unread badge** (`unread-badge.patch`): a tab that bulges out of the right screen frame (its own blob `badgeBg` in ContentWindow,
-  like the drawers), 22% down the screen: below title bars, above the volume OSD. Covers a short bit of a window's scrollbar there. Focused monitor only. A notification is unread from arrival until the sidebar opens; it counts once its popup is gone; resident and transient
-  ones never count; restored ones after a restart count as read. "9+" cap, error colour if any is critical, muted bell always shown during DND,
-  hidden during popups, sidebar and screen sharing. Click opens the sidebar.
+- **Unread badge** (`unread-badge.patch`): bulges down from the top frame at the top-right corner (own blob `badgeBg` in ContentWindow),
+  bell + count. Notification popups stack under it (notifications Wrapper `extraTop`), so it's never hidden by them. A popup that times out
+  shrinks up into it and the count pops when it lands; dismissed popups keep the normal slide-away. Covers part of the top-right window's
+  close button (fine: windows are closed with Super+Q). Read model: unread from arrival until the sidebar opens; counts once its popup
+  is gone; resident/transient never count; restored ones after a restart are read. 9+ cap, red if critical, focused monitor only, hidden
+  while the sidebar is open or the screen is shared; muted bell always shown during DND.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.
 Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
 caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).

@@ -9,22 +9,22 @@ hl.config({
         resize_on_border = true,
         col = {
             active_border = {
-                colors = { CACHYLGREEN, CACHYDGREEN },
+                colors = { MY_ACTIVE1, MY_ACTIVE2 },
                 angle = 45,
             },
-            inactive_border = CACHYGRAY,
+            inactive_border = MY_INACTIVE,
         },
     },
     group = {
         col = {
-            border_active = CACHYLBLUE,
+            border_active = MY_ACTIVE1,
             border_inactive = CACHYGRAY,
             border_locked_active = CACHYDBLUE,
             border_locked_inactive = CACHYGRAY,
         },
         groupbar = {
             col = {
-                active = CACHYLGREEN,
+                active = MY_ACTIVE1,
                 inactive = CACHYGRAY,
                 locked_active = CACHYDBLUE,
                 locked_inactive = CACHYGRAY,
@@ -35,20 +35,21 @@ hl.config({
         dim_special = 0.3,
         rounding = 12,
         active_opacity = 1.0,
-        inactive_opacity = 0.7,
+        inactive_opacity = 0.8,
         fullscreen_opacity = 1,
         blur = {
             size = 6,
             passes = 3,
+            popups = true,
             noise = 0.02,
             vibrancy = 0.2,
             special = true,
         },
         shadow = {
             enabled = true,
-            range = 20,
+            range = 24,
             render_power = 3,
-            color = "rgba(00000055)",
+            color = MY_SHADOW,
         },
     },
 })

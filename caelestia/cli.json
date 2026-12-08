@@ -1,8 +1,8 @@
 {
     "wallpaper": {
-        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
+        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook ; hyprctl reload >/dev/null"
     },
     "theme": {
-        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
+        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook ; hyprctl reload >/dev/null"
     }
 }

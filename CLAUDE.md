@@ -200,3 +200,17 @@ Features in the diffs:
 Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
 caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).
 `pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on dGarmana/dotfiles (via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.

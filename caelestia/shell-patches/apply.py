@@ -165,11 +165,13 @@ def diffpatch(path):
     name = os.path.basename(path)[:-len(".patch")]
     def run(*args):
         with open(path) as f:
-            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "-F0", "--no-backup-if-mismatch", *args],
+            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "--no-backup-if-mismatch", *args],
                                   stdin=f, capture_output=True).returncode == 0
+    # "already" check allows normal fuzz: a later diff (e.g. unread-badge) may edit lines right next to this one.
+    # Applying uses no fuzz, so changed upstream context FAILS instead of landing in the wrong place.
     if run("-R", "--dry-run"):
         print(f"already {name}")
-    elif run("-N", "--dry-run") and run("-N"):
+    elif run("-N", "-F0", "--dry-run") and run("-N", "-F0"):
         print(f"OK      {name}")
     else:
         print(f"FAILED  {name}: upstream changed the patched code"); failed = True

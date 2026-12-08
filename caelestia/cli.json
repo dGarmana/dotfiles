@@ -1,0 +1,8 @@
+{
+    "wallpaper": {
+        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
+    },
+    "theme": {
+        "postHook": "sudo -n /usr/share/sddm/themes/caelestia/scripts/sync.sh --posthook"
+    }
+}

@@ -177,5 +177,6 @@ updates no longer reach it. Only the edited files are tracked (force-added): `mo
 rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency; tighter margins so the fixed-height panel fits) and `scripts/audioinfo.py`
 (reads pw-dump + ffprobe for local files). After a caelestia-shell update: re-copy from /etc/xdg, then `git checkout` those two files.
 Battery wattage (UPower `changeRate`) also added: `modules/bar/popouts/Battery.qml` ("Power draw: X W" / "Charging at: +X W") and `modules/dashboard/performance/BatteryTank.qml` (under time left). Re-checkout these too after a re-copy.
+80% charge limit: HP BIOS "Battery Health Manager" (no sysfs charge_control_end_threshold on this model). `battery-limit/install.sh` (run once with sudo) installs `/usr/local/bin/battery-limit on|off|status` + `/etc/sudoers.d/battery-limit`; the bar battery popup (`Battery.qml`) has a switch for it. No BIOS password is set, so Linux can write it.
 Browsers don't expose bitrate over MPRIS, so kb/s only shows for local files.
 `pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate instead of resampling to 48 kHz.

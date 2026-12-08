@@ -1,0 +1,12 @@
+#!/bin/sh
+# Toggle HP "Battery Health Manager" (BIOS): on = cap charge at ~80%, off = let HP manage.
+# Installed root-owned to /usr/local/bin; sudoers lets the desktop user run it without a password.
+A="/sys/class/firmware-attributes/hp-bioscfg/attributes/Battery Health Manager/current_value"
+case "$1" in
+  on)  printf 'Maximize Battery Health Management' > "$A" ;;
+  off) printf 'Let HP Manage My Battery Health' > "$A" ;;
+  status) ;;
+  *) echo "usage: battery-limit on|off|status" >&2; exit 2 ;;
+esac
+cur=$(cat "$A")
+[ "$cur" = "Maximize Battery Health Management" ] && echo on || echo off

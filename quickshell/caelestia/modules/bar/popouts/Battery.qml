@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
@@ -75,6 +77,42 @@ Column {
             if (Math.round(dev.percentage * 100) === 100)
                 return Tr.tr("Fully charged!");
             return Tr.tr("Calculating time until charged...");
+        }
+    }
+
+    // 80% charge limit (HP Battery Health Manager), via ~/.config/battery-limit
+    RowLayout {
+        id: limitRow
+        property bool limitOn: false
+        visible: UPower.displayDevice.isLaptopBattery
+        width: parent.width
+        spacing: Tokens.spacing.medium
+
+        StyledText {
+            Layout.fillWidth: true
+            text: "80% charge limit"
+        }
+
+        StyledSwitch {
+            checked: limitRow.limitOn
+            onToggled: {
+                setLimit.command = ["sudo", "-n", "/usr/local/bin/battery-limit", checked ? "on" : "off"];
+                setLimit.running = true;
+            }
+        }
+
+        Process {
+            id: getLimit
+            running: true
+            command: ["sh", "-c", "cat '/sys/class/firmware-attributes/hp-bioscfg/attributes/Battery Health Manager/current_value'"]
+            stdout: StdioCollector {
+                onStreamFinished: limitRow.limitOn = text.trim() === "Maximize Battery Health Management"
+            }
+        }
+
+        Process {
+            id: setLimit
+            onExited: getLimit.running = true
         }
     }
 

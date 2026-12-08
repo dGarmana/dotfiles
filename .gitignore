@@ -43,3 +43,4 @@
 # PipeWire user overrides (sample-rate switching)
 !/pipewire/
 # quickshell: full Caelestia copy lives here (overrides /etc/xdg), only my edited files are tracked (force-added)
+!/battery-limit/

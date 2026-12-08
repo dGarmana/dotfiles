@@ -46,12 +46,18 @@ This repo is my `~/.config`. I use it for three things:
 ## Desktop stack
 **Caelestia shell** (since 2026-12-08: bar, notifications, launcher, dashboard, sidebar, wallpaper + Material You colors; replaced waybar/mako/hyprpaper/fuzzel launcher).
 Started by `caelestia shell -d` in `hypr/config/autostart.lua`; restart `caelestia shell -r`, log `caelestia shell -l`, IPC list `caelestia shell -s`.
-Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shift+Escape session menu. Wallpaper: `caelestia wallpaper -f <img>`.
+Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shift+Escape session menu, Super+I settings (Nexus). Wallpaper: `caelestia wallpaper -f <img>`.
 Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Caelestia dotfiles installer (it would overwrite the Lua Hypr config).
 The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.
 On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
 Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its systemd unit, because iNiR is the agent in niri).
-Kept: hypridle + hyprlock (lock is hyprlock, not Caelestia's, to stay away from the Quickshell PAM/fprintd wedge) · cliphist (Super+V via fuzzel) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
+Kept: cliphist (Super+V via fuzzel) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
+**One locker only: Caelestia's lock screen** (chosen 2026-12-08 for its look). Idle is handled by Caelestia too, in `general.idle` of
+`caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
+so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is no longer started** (it would lock a second time); hyprlock + hypridle.conf
+stay as a fallback. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
+wedges fprintd (see the fingerprint note above). Password only, same as hyprlock had. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
+Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's
 bar clock show the hour as `; :`. Its symlink was moved to `~/inir-backup/GoogleSansFlex.ttf.symlink-disabled` and Caelestia's full variable font

@@ -45,7 +45,7 @@ This repo is my `~/.config`. I use it for three things:
 
 ## Desktop stack
 **Caelestia shell** (since 2026-12-08: bar, notifications, launcher, dashboard, sidebar, wallpaper + Material You colors; replaced waybar/mako/hyprpaper/fuzzel launcher).
-Started by `caelestia shell -d` in `hypr/config/autostart.lua`; restart `caelestia shell -r`, log `caelestia shell -l`, IPC list `caelestia shell -s`.
+Started by `caelestia shell -d` in `hypr/config/autostart.lua`; restart detached: `caelestia shell -k; QT_QPA_PLATFORMTHEME=qt6ct setsid -f caelestia shell -d` (`-r` ties it to the terminal: closing it kills the shell), log `caelestia shell -l`, IPC list `caelestia shell -s`.
 Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shift+Escape session menu, Super+I settings (Nexus). Wallpaper: `caelestia wallpaper -f <img>`.
 Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Caelestia dotfiles installer (it would overwrite the Lua Hypr config).
 The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.

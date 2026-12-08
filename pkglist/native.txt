@@ -204,6 +204,7 @@ python-defusedxml
 python-packaging
 python-pip
 python-pypresence
+python-rich
 qt6-tools
 quickshell
 qview

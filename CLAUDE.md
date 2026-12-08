@@ -106,7 +106,7 @@ Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set t
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's
 bar clock show the hour as `; :`. Its symlink was moved to `~/inir-backup/GoogleSansFlex.ttf.symlink-disabled` and Caelestia's full variable font
 copied to `~/.local/share/fonts/google-sans-flex/` (used by both shells). If `inir update` re-creates the symlink and the clock breaks again, remove it and `fc-cache -f`.
-To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
+To go back to waybar: `git revert` the "switch to Caelestia shell" commit (later Caelestia-based changes will conflict; waybar/mako configs are still in the repo).
 
 **Noctalia was removed** (2026-12-08: packages `noctalia` + `cachyos-hypr-noctalia` uninstalled, `noctalia/` config deleted; it's in git history). The packages it had pulled in (uwsm, gnome-calculator, gnome-text-editor, qview, nwg-look, swash, xorg-xhost, cachyos-alacritty-config) were marked explicit and kept.
 
@@ -150,25 +150,26 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
   Material Symbols has no `aq` glyph (renders as text); the card uses `masks`.
   Left sidebar weather card (`sidebarLeft/widgets/ContextCard.qml`) also shows the US AQI as a 4th stat after feels-like
   (`masks` icon, category in the tooltip; hidden until AQI loads). Original in `~/inir-backup/ContextCard.qml.orig`.
-- iNiR provides its own bar, notifications, wallpaper and launcher. waybar/mako/hyprpaper are Hyprland-only; don't start them in niri.
+- iNiR provides its own bar, notifications, wallpaper and launcher; Caelestia does the same in Hyprland. Never start Caelestia in niri or iNiR in Hyprland.
 - Pre-install backups of replaced configs: `~/inir-backup/.config/` (GTK, KDE, Dolphin, Kvantum, kitty, fish).
-- **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors. After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).
+- **iNiR's wallpaper theming (matugen) writes into shared configs** used by Hyprland too: `kitty/kitty.conf` (iNiR's version kept on purpose) + `kitty/current-theme.conf`, `alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, GTK/KDE colors (in Hyprland, `hypr/scripts/app-theme.sh` writes Caelestia's GTK/KDE colors over them). After a theme change, check that `alacritty/alacritty.toml` still has a single `import = [...]` line (iNiR once added a duplicate, which breaks the TOML).
 - KDE Plasma was pulled in as a dependency; its session shows at login but isn't used.
 
 ## Hyprland Lua gotchas
 - **`hyprctl dispatch` takes Lua**, not the old syntax. `hyprctl dispatch dpms off` fails; use
-  `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'`. The same applies in hypridle, waybar, and scripts.
+  `hyprctl dispatch 'hl.dsp.dpms({action = "off"})'`. The same applies in hypridle.conf (fallback) and scripts.
 - API reference / type stubs: `/usr/share/hypr/stubs/hl.meta.lua`. Stock example configs: `/usr/share/hypr/`.
   Check these before guessing a dispatcher or option name.
 - Binds: `hl.bind(keys, hl.dsp.<dispatcher>(...), { locked = ..., repeating = ... })`.
-- Layer rules match on namespace (`hyprctl layers`): waybar=`waybar`, fuzzel=`launcher`, mako=`notifications`.
+- Layer rules match on namespace (`hyprctl layers`): Caelestia draws everything on `caelestia-drawers` (+ `caelestia-background`, `caelestia-border-exclusion`), fuzzel=`launcher`.
+  Caelestia sets its own blur rule on `caelestia-drawers` (when `appearance.transparency` is on); don't add one in `windowrules.lua`.
 
 ## Debugging checklist
 - Config errors: `hyprctl configerrors` (empty = OK). Reload: `hyprctl reload`.
 - Hyprland log: `$XDG_RUNTIME_DIR/hypr/<instance>/hyprland.log` (newest dir).
 - User services / session: `journalctl --user -b`, `uwsm` logs. System: `journalctl -b -p warning`, `dmesg`.
 - What's running: `pgrep -a <name>`, `hyprctl clients`, `hyprctl layers`, `hyprctl monitors`.
-- After editing a daemon's config (hypridle, mako, waybar, hyprpaper), restart that daemon. `hyprctl reload` doesn't restart them.
+- After editing a daemon's config, restart that daemon: `hyprctl reload` doesn't. Caelestia reloads `caelestia/shell.json` live; its QML patches need the restart command above.
 - Prefer testing a command harmlessly before writing it into a config. Don't run things that would lock the screen, turn it off, or kill the session without asking.
 
 ## Git

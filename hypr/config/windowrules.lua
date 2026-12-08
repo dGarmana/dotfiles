@@ -114,10 +114,12 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules (bar / launcher / notifications)
+-- Layer rules. Caelestia sets blur for its panels (caelestia-drawers) itself when
+-- appearance.transparency is on in caelestia/shell.json; don't duplicate that here.
+-- fuzzel (Super+V clipboard) still needs one:
 hl.layer_rule({
   name = "rice-blur",
-  match = { namespace = "^(waybar|launcher|notifications)$" },
+  match = { namespace = "^launcher$" },
   blur = true,
   ignore_alpha = 0.3,
 })

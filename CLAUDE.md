@@ -163,4 +163,9 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
   iNiR-generated colour files (`alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, `kitty/theme.conf`, `kitty/current-theme.conf`) are ignored on purpose.
   Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `niri/` and `quickshell/` are not tracked (iNiR manages them).
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to scrolling layout`). Small, one topic per commit.
-- Commit only when I ask.
+- Commit only when I ask. **Backed up to a private GitHub repo** (`origin` = github.com/dGarmana/dotfiles, branch `main`, since 2026-12-08):
+  push after committing. Keep it private; scan new files for secrets before pushing.
+- **Not in this repo** (live outside the whitelist): `fish/config.fish` (Caelestia/iNiR colour + starship switch), `starship.toml`,
+  `niri/config.d/90-user-extra.kdl`, `environment.d/cursor.conf`, `autostart/nm-applet.desktop`, wallpapers in `~/Pictures/Wallpapers`.
+  Root-side installs are reproducible from this repo: `caelestia/shell-patches/install.sh`, `caelestia/sddm-extras/install.sh`
+  (the SDDM sudoers rule + theme come from the steps in the "Login screen (SDDM)" note).

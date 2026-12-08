@@ -6,7 +6,8 @@ weather from Open-Meteo. Runs as root from sddm-weather.timer (boot + every 30 m
 Air quality (US AQI) from Open-Meteo's air-quality API; left out if that request fails.
 Writes <theme>/config/welcome.json: {"desc", "icon", "temp", "feels", "high", "low", "aqi", "aqiLabel", "place", "time"}. On any failure the old file is kept,
 so the login screen shows the last known weather ("as of HH:MM") when offline.
-Also (re)installs the patched WelcomeText.qml if a theme update replaced it.
+Also (re)installs the patched WelcomeText.qml and the clock colon patch (components/MainClock.qml: "19:43"
+instead of "1943") if a theme update replaced them.
 """
 import json, os, shutil, tempfile, time, urllib.request
 
@@ -58,8 +59,40 @@ def ensure_qml():
     os.chmod(QML_DST, 0o644)
     shutil.rmtree("/var/lib/sddm/.cache/sddm-greeter-qt6", ignore_errors=True)  # drop stale QML cache
 
+CLOCK = os.path.join(THEME, "components/MainClock.qml")
+CLOCK_PATCHES = [  # (marker, old, new) anchor replacements, applied once each
+    ("colonText.implicitWidth",
+     "implicitWidth: hourText.implicitWidth + spacer.width + minuteText.implicitWidth",
+     "implicitWidth: hourText.implicitWidth + spacer.width + colonText.implicitWidth + spacer.width + minuteText.implicitWidth"),
+    ("x: hourText.implicitWidth + spacer.width + colonText.implicitWidth + spacer.width",
+     "x: hourText.implicitWidth + spacer.width\n",
+     "x: hourText.implicitWidth + spacer.width + colonText.implicitWidth + spacer.width\n"),
+    ("sddm-extras: clock colon",
+     "        Text {\n            id: minuteText\n",
+     "        Text {\n            // sddm-extras: clock colon\n            id: colonText\n\n"
+     "            x: hourText.implicitWidth + spacer.width\n            y: -root.calcTopOff(hourMetrics)\n\n"
+     "            renderType: Text.NativeRendering\n            font: hourText.font\n"
+     "            color: Qt.lighter(config.primary, 1.6)\n            opacity: 0.8\n            text: \":\"\n        }\n\n"
+     "        Text {\n            id: minuteText\n"),
+]
+
+def ensure_clock():
+    try:
+        s = open(CLOCK).read()
+    except OSError:
+        return
+    orig = s
+    for marker, old, new in CLOCK_PATCHES:
+        if marker not in s and s.count(old) == 1:
+            s = s.replace(old, new, 1)
+    if s != orig:
+        with open(CLOCK, "w") as f:
+            f.write(s)
+        shutil.rmtree("/var/lib/sddm/.cache/sddm-greeter-qt6", ignore_errors=True)
+
 def main():
     ensure_qml()
+    ensure_clock()
     loc = get("http://ip-api.com/json?fields=status,city,lat,lon")
     if loc.get("status") != "success":
         raise SystemExit("ip-api lookup failed")

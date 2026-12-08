@@ -35,11 +35,11 @@
      // Auto Do Not Disturb while sharing the screen (Hyprland "screencast>>1,<owner>" event from the portal)
      property bool screenSharing: false
  
-@@ -110,6 +128,7 @@
+@@ -114,6 +132,7 @@
  
              const comp = notifComp.createObject(root, {
                  popup: root.shouldShowPopup(),
-+                unread: true,
++                unread: !root.sidebarOpen,
                  notification: notif
              });
              root.list = [comp, ...root.list];
@@ -178,18 +178,20 @@
      Item {
 --- a/modules/drawers/Regions.qml
 +++ b/modules/drawers/Regions.qml
-@@ -61,6 +61,11 @@
-         height: panel.height + root.borderThickness
-     }
- 
+@@ -58,7 +58,12 @@
+     R {
+         panel: root.panels.notifications
+         y: 0
+-        height: panel.height + root.borderThickness
++        height: panel.y + panel.height + root.borderThickness // shell-patches: unread badge pushes popups down
++    }
++
 +    // shell-patches: unread badge
 +    R {
 +        panel: root.panels.unreadBadge
-+    }
-+
+     }
+ 
      R {
-         panel: root.panels.utilities
-         y: root.win.height - height
 --- a/modules/drawers/ContentWindow.qml
 +++ b/modules/drawers/ContentWindow.qml
 @@ -216,6 +216,14 @@
@@ -209,7 +211,7 @@
  
 --- a/modules/notifications/Wrapper.qml
 +++ b/modules/notifications/Wrapper.qml
-@@ -10,15 +10,17 @@
+@@ -10,15 +10,18 @@
      property alias sessionPanel: content.sessionPanel
      property alias utilitiesPanel: content.utilitiesPanel
  
@@ -226,12 +228,50 @@
  
 -        anchors.topMargin: -root.anchors.topMargin
 +        anchors.topMargin: 5
++        extraTop: root.extraTop
          screenState: root.screenState
      }
  }
 --- a/modules/notifications/Content.qml
 +++ b/modules/notifications/Content.qml
-@@ -156,7 +156,60 @@
+@@ -19,6 +19,7 @@
+     required property Item sessionPanel
+     required property Item utilitiesPanel
+     readonly property int padding: Tokens.padding.large
++    property real extraTop: 0 // shell-patches: unread badge height above the stack
+     readonly property int clampedPadding: CUtils.clamp(padding - Config.border.thickness, 0, padding)
+ 
+     anchors.top: parent.top
+@@ -36,24 +37,24 @@
+             height += (list.itemAtIndex(i) as NotifWrapper)?.nonAnimHeight ?? 0;
+ 
+         if (screenState.osd) {
+-            const h = osdPanel.y - clampedPadding;
++            const h = osdPanel.y - clampedPadding - extraTop;
+             if (height > h)
+                 height = h;
+         }
+ 
+         if (screenState.session) {
+-            const h = sessionPanel.y - clampedPadding;
++            const h = sessionPanel.y - clampedPadding - extraTop;
+             if (height > h)
+                 height = h;
+         }
+ 
+         if (screenState.utilities) {
+-            const h = ((QsWindow.window as QsWindow)?.screen.height ?? 0) - (utilitiesPanel as Utilities.Wrapper).nonAnimHeight - Config.border.thickness * 2 - padding * 2 - Tokens.spacing.extraLarge;
++            const h = ((QsWindow.window as QsWindow)?.screen.height ?? 0) - (utilitiesPanel as Utilities.Wrapper).nonAnimHeight - Config.border.thickness * 2 - padding * 2 - Tokens.spacing.extraLarge - extraTop;
+             if (height > h)
+                 height = h;
+         }
+ 
+-        return Math.min(((QsWindow.window as QsWindow)?.screen?.height ?? 0) + padding - clampedPadding * 2 - Config.border.thickness, height + padding + clampedPadding);
++        return Math.min(((QsWindow.window as QsWindow)?.screen?.height ?? 0) + padding - clampedPadding * 2 - Config.border.thickness - extraTop, height + padding + clampedPadding);
+     }
+ 
+     ClippingWrapperRectangle {
+@@ -156,7 +157,60 @@
          implicitWidth: notif.implicitWidth
          implicitHeight: notif.implicitHeight + (idx === 0 ? 0 : Tokens.spacing.medium)
  
@@ -293,7 +333,7 @@
  
          SequentialAnimation {
              id: removeAnim
-@@ -196,8 +249,10 @@
+@@ -196,8 +250,10 @@
          }
  
          ClippingRectangle {
@@ -306,3 +346,25 @@
  
              color: "transparent"
              radius: notif.radius
+--- a/modules/notifications/Notification.qml
++++ b/modules/notifications/Notification.qml
+@@ -70,8 +70,10 @@
+ 
+             if (Math.abs(root.x) < root.implicitWidth * Config.notifs.clearThreshold)
+                 root.x = 0;
+-            else
++            else {
++                root.modelData.unread = false; // shell-patches: unread badge, swiped away = seen
+                 root.modelData.popup = false;
++            }
+         }
+         onPositionChanged: event => {
+             if (pressed) {
+@@ -435,6 +437,7 @@
+                         return;
+ 
+                     Qt.openUrlExternally(link);
++                    root.modelData.unread = false; // shell-patches: unread badge
+                     root.modelData.popup = false;
+                 }
+ 

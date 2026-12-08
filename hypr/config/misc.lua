@@ -18,6 +18,11 @@ hl.config({
         col = {
             splash = CACHYLGREEN,
         },
+        -- No anime-girl/logo default wallpaper in the ~1 s before Caelestia draws its own:
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        force_default_wallpaper = 0,
+        background_color = "rgb(0d0e12)",
         middle_click_paste = false,
         enable_swallow = true,
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",

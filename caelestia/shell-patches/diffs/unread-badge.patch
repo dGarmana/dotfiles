@@ -1,0 +1,138 @@
+--- a/services/NotifData.qml
++++ b/services/NotifData.qml
+@@ -13,6 +13,7 @@
+     id: notif
+ 
+     property bool popup
++    property bool unread // shell-patches: unread badge
+     property bool closed
+     property var locks: new Set()
+ 
+--- a/services/Notifs.qml
++++ b/services/Notifs.qml
+@@ -31,6 +31,19 @@
+         return false;
+     }
+ 
++    // shell-patches: unread badge. A notification is unread from arrival until the sidebar is opened;
++    // it only counts once its popup is gone (or it never had one), and resident/transient ones never count.
++    readonly property bool sidebarOpen: ShellState.anySidebarOpen()
++    readonly property list<NotifData> unreadList: list.filter(n => n.unread && !n.closed && !n.popup && !n.resident && !(n.notification?.transient ?? false))
++    readonly property int unreadCount: unreadList.length
++    readonly property bool unreadCritical: unreadList.some(n => n.urgency === NotificationUrgency.Critical)
++
++    onSidebarOpenChanged: {
++        if (sidebarOpen)
++            for (const n of list)
++                n.unread = false;
++    }
++
+     // Auto Do Not Disturb while sharing the screen (Hyprland "screencast>>1,<owner>" event from the portal)
+     property bool screenSharing: false
+ 
+@@ -110,6 +123,7 @@
+ 
+             const comp = notifComp.createObject(root, {
+                 popup: root.shouldShowPopup(),
++                unread: true,
+                 notification: notif
+             });
+             root.list = [comp, ...root.list];
+--- a/modules/drawers/Panels.qml
++++ b/modules/drawers/Panels.qml
+@@ -2,6 +2,8 @@
+ import Quickshell
+ import Caelestia.Config
+ import qs.components
++import qs.services
++import qs.components.controls
+ import qs.modules.bar as Bar
+ import qs.modules.dashboard as Dashboard
+ import qs.modules.launcher as Launcher
+@@ -24,6 +26,7 @@
+     readonly property alias osd: osd
+     readonly property alias osdWrapper: osdWrapper
+     readonly property alias notifications: notifications
++    readonly property alias unreadBadge: unreadBadge
+     readonly property alias session: session
+     readonly property alias sessionWrapper: sessionWrapper
+     readonly property alias launcher: launcher
+@@ -61,6 +64,62 @@
+         }
+     }
+ 
++    // shell-patches: unread badge. Lives in the strip between the screen frame and the window gap, so it never
++    // covers windows. Shown on the focused monitor only; hidden while popups/sidebar are showing or the screen is shared.
++    // Always shown while Do Not Disturb is on (muted bell), so DND can't be forgotten.
++    StyledRect {
++        id: unreadBadge
++
++        readonly property bool shouldShow: Hypr.focusedMonitor?.name === root.screen.name
++            && !root.screenState.sidebar && Notifs.popups.length === 0 && !Notifs.screenSharing
++            && (Notifs.unreadCount > 0 || Notifs.dnd)
++
++        anchors.top: parent.top
++        anchors.right: parent.right
++        anchors.topMargin: -root.borderThickness + 1
++        anchors.rightMargin: Tokens.padding.large
++        implicitWidth: badgeRow.implicitWidth + Tokens.padding.small * 2
++        implicitHeight: 16
++        radius: height / 2
++        visible: opacity > 0
++        opacity: shouldShow ? 1 : 0
++        color: Notifs.unreadCritical ? Colours.palette.m3errorContainer : Colours.palette.m3secondaryContainer
++
++        Behavior on opacity {
++            Anim {}
++        }
++
++        Row {
++            id: badgeRow
++
++            anchors.centerIn: parent
++            spacing: 3
++
++            MaterialIcon {
++                anchors.verticalCenter: parent.verticalCenter
++                text: Notifs.dnd ? "notifications_paused" : "notifications"
++                fill: 1
++                fontStyle: Tokens.font.icon.size(9).build()
++                color: Notifs.unreadCritical ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSecondaryContainer
++            }
++
++            StyledText {
++                anchors.verticalCenter: parent.verticalCenter
++                visible: Notifs.unreadCount > 0
++                text: Notifs.unreadCount > 9 ? "9+" : Notifs.unreadCount
++                font.pointSize: 8
++                font.weight: Font.DemiBold
++                color: Notifs.unreadCritical ? Colours.palette.m3onErrorContainer : Colours.palette.m3onSecondaryContainer
++            }
++        }
++
++        CustomMouseArea {
++            anchors.fill: parent
++            cursorShape: Qt.PointingHandCursor
++            onClicked: root.screenState.sidebar = true
++        }
++    }
++
+     Notifications.Wrapper {
+         id: notifications
+ 
+--- a/modules/drawers/Regions.qml
++++ b/modules/drawers/Regions.qml
+@@ -61,6 +61,13 @@
+         height: panel.height + root.borderThickness
+     }
+ 
++    // shell-patches: unread badge
++    R {
++        panel: root.panels.unreadBadge
++        y: panel.visible ? 0 : -9999
++        height: panel.visible ? 18 : 0
++    }
++
+     R {
+         panel: root.panels.utilities
+         y: root.win.height - height

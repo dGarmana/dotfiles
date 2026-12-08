@@ -60,6 +60,9 @@ wedges fprintd (see the fingerprint note above). Password only, same as hyprlock
 Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
 is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.
 The starship prompt pills use 26 hard-coded hex colors in `starship.toml`, so they don't follow either theme.
+Chrome colour: one shared policy file `/etc/opt/chrome/policies/managed/ii-theme.json` (`BrowserThemeColor`, dir is world-writable). In Hyprland
+`hypr/scripts/chrome-theme.sh` (autostart) writes Caelestia's `surface` colour and re-applies when `caelestia/scheme.json` changes (5 s poll, no
+inotify-tools). In niri, `niri/config.d/90-user-extra.kdl` runs iNiR's `scripts/colors/modules/40-chrome.sh` at login to put iNiR's colour back.
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

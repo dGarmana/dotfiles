@@ -50,6 +50,7 @@ Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shi
 Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Caelestia dotfiles installer (it would overwrite the Lua Hypr config).
 The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.
 On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
+Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its systemd unit, because iNiR is the agent in niri).
 Kept: hypridle + hyprlock (lock is hyprlock, not Caelestia's, to stay away from the Quickshell PAM/fprintd wedge) · cliphist (Super+V via fuzzel) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

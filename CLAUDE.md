@@ -71,8 +71,13 @@ Login screen (SDDM): `caelestia-sddm-locklike-git` theme, `/etc/sddm.conf.d/cael
 `/usr/share/sddm/themes/caelestia/scripts/sync.sh`, run automatically by the `postHook`s in `caelestia/cli.json` (`sudo -n ... --posthook`),
 allowed by `/etc/sudoers.d/caelestia-sddm-sync` (only that script with exactly `--posthook`). Manual: `sudo .../sync.sh`.
 Colour + options template: `caelestia/templates/sddm-theme.conf` (edit THIS, not the root-owned theme.conf; `enableWelcomeMessage=false` = straight to the password box). Changes reach SDDM on the next colour change, or run `caelestia wallpaper -f "$(caelestia shell wallpaper get)"`. Preview without logging out: see the theme's INSTALLATION.md (`sddm-greeter-qt6 --test-mode`).
-Login screen extras (`caelestia/sddm-extras/`, installed by its `install.sh` as root; no sudoers): top-left card = weather + icon + US AQI
-instead of "Good afternoon" (`/usr/local/bin/sddm-weather`, `sddm-weather.timer`: boot+20 s, then every 30 min; ip-api.com location like
+**Caelestia shell patches** (`caelestia/shell-patches/apply.py`, installed as `/usr/local/bin/caelestia-shell-patches`; idempotent,
+prints OK/already/FAILED): `Weather.qml` also fetches US AQI (Open-Meteo air quality) → `Weather.aqi/aqiLabel`; lock screen weather card
+(`modules/lock/weather/BriefInfo.qml`) shows "AQI n • label" and "Feels like" uses the real feels-like (upstream showed the plain temp).
+Re-applied automatically after every caelestia-shell install/upgrade by `/etc/pacman.d/hooks/caelestia-shell-patches.hook`.
+If the hook prints FAILED, upstream changed the anchor code: fix the anchors in apply.py and run `caelestia/shell-patches/install.sh`.
+Login screen extras (`caelestia/sddm-extras/`, installed by its `install.sh` as root; no sudoers): top-left card = weather laid out like the lock screen card
+(condition / temp + icon / feels like / AQI / high-low) instead of "Good afternoon" (`/usr/local/bin/sddm-weather`, `sddm-weather.timer`: boot+20 s, then every 30 min; ip-api.com location like
 Caelestia, Open-Meteo weather/air quality; keeps the last good `config/welcome.json` when offline, card shows "as of HH:MM"); our
 `WelcomeText.qml` replaces the theme's and is re-installed by the weather script if a theme update restores the original.
 Top-right card = fastfetch (kernel/CPU/GPU/RAM/disk/pkgs/last `-Syu`) instead of a random quote (`sddm-fastfetch.service` at boot writes

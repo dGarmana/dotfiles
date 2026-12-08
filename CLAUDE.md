@@ -52,6 +52,7 @@ The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` 
 On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
 Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its systemd unit, because iNiR is the agent in niri).
   It is a hyprtoolkit app (not Qt): its fonts come from `hypr/hyprtoolkit.conf` (`font_family = Noto Sans, JetBrainsMono Nerd Font Mono`, so the Nerd Font password-eye glyph isn't borrowed from wide FantasqueSansM and cut off).
+**mako is masked** (`systemctl --user mask mako`): D-Bus used to auto-start it at login before Caelestia, stealing org.freedesktop.Notifications so Caelestia never got notifications. `notify-send` is broken until the next full upgrade (libnotify symbol mismatch); test with `gdbus call ... Notify`.
 Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Caelestia on every colour change, untracked, its `terminal=foot` is unused) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 **One locker only: Caelestia's lock screen** (chosen 2026-12-08 for its look). Idle is handled by Caelestia too, in `general.idle` of
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
@@ -189,6 +190,12 @@ Features in the diffs:
 - **Battery popup**: health + cycles, wattage, "80% charge limit" switch, top 3 apps by live CPU.
 - **Dashboard battery tank**: health and cycles on separate lines, wattage.
 - **Volume popup**: per-app sliders. **Volume OSD** (right edge): "⋯" expands Android-style per-app sliders.
+- **Unread badge** (`unread-badge.patch`): bulges down from the top frame at the top-right corner (own blob `badgeBg` in ContentWindow),
+  bell + count. Notification popups stack under it (notifications Wrapper `extraTop`), so it's never hidden by them. A popup that times out
+  shrinks up into it and the count pops when it lands; dismissed popups keep the normal slide-away. Covers part of the top-right window's
+  close button (fine: windows are closed with Super+Q). Read model: unread from arrival until the sidebar has been open 1 s (so a hover flicker from the cursor warp on Super+Left/Right does not wipe it); counts once its popup
+  is gone; resident/transient never count; restored ones after a restart are read. 9+ cap, red if critical, focused monitor only, hidden
+  while the sidebar is open or the screen is shared; muted bell always shown during DND.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.
 Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
 caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).

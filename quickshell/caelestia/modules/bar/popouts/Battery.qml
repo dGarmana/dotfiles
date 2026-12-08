@@ -60,6 +60,28 @@ Column {
         text: UPower.displayDevice.isLaptopBattery ? Tr.trCtx("Remaining: %1%", "battery remaining").arg(Math.round(UPower.displayDevice.percentage * 100)) : Tr.tr("No battery detected")
     }
 
+    // Battery wear: current full capacity vs design capacity, plus charge cycles (from sysfs)
+    StyledText {
+        id: healthText
+        property string info: ""
+        visible: UPower.displayDevice.isLaptopBattery && info !== ""
+        text: info
+        color: Colours.palette.m3onSurfaceVariant
+
+        Process {
+            running: true
+            command: ["sh", "-c", "b=$(ls -d /sys/class/power_supply/BAT* | head -1); echo $(cat $b/energy_full $b/energy_full_design $b/cycle_count 2>/dev/null)"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const [full, design, cycles] = text.trim().split(" ").map(Number);
+                    if (!full || !design) return;
+                    const pct = Math.round(full / design * 100);
+                    healthText.info = `Health: ${pct}%  (${(full / 1e6).toFixed(1)} / ${(design / 1e6).toFixed(1)} Wh)` + (cycles ? `  ·  ${cycles} cycles` : "");
+                }
+            }
+        }
+    }
+
     StyledText {
         text: {
             const dev = UPower.displayDevice;

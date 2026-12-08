@@ -1,9 +1,10 @@
 #!/bin/sh
 # Ricing showcase: four terminals tiled 2x2 on workspace 10 (lua:grid layout; "showcase-*" rule in windowrules.lua).
 # Run at login from autostart.lua, or by hand any time: ~/.config/hypr/scripts/rice-showcase.sh
-# Already open? Don't open a second set.
-hyprctl clients -j | grep -q '"class": "showcase-' && { echo "showcase already open on workspace 10"; exit 0; }
-k() { c=$1; shift; uwsm app -- kitty --class "showcase-$c" "$@" >/dev/null 2>&1 & }
+# Only (re)open the ones that aren't open yet, so closing one and re-running brings just that one back.
+open_now=$(hyprctl clients -j)
+k() { c=$1; shift; printf '%s' "$open_now" | grep -q "\"class\": \"showcase-$c\"" && return
+      uwsm app -- kitty --class "showcase-$c" "$@" >/dev/null 2>&1 & }
 k fetch  fish -C fastfetch       # stays a normal shell after the fetch
 # btop with Caelestia's theme (btop.conf itself is shared with niri, where it uses iNiR's ii-auto theme)
 bc="${XDG_RUNTIME_DIR:-/tmp}/btop-caelestia.conf"

@@ -5,7 +5,7 @@ Look: btop's own theme file (~/.config/btop/themes/caelestia.theme, regenerated 
 change), so boxes, gradients and text match btop exactly: per-box border colours, "¹title" box headers,
 ■ gradient meters (start→mid→end by position), braille graph with a vertical gradient.
 Data: tokscale (github.com/junhoyeo/tokscale), a PINNED local install (not npx @latest: it reads local AI logins):
-  npm i --prefix ~/.local/share/tokscale tokscale@4.25.0    # bump the version only after reviewing a release
+  npm i --prefix ~/.local/share/tokscale --save-exact tokscale@4.25.0    # bump the version only after reviewing a release
 JSON only:
   `usage --json` real plan limits (Claude session/weekly, Antigravity weekly) · `--today --json` · `hourly --json`
 """
@@ -186,8 +186,8 @@ def render(state, console):
                       + Text(f" {human(e.get('output', 0)):>6} out", style=t["inactive_fg"]))
 
     b3 = box(t, 3, "today", t["net_box"], [stats, Text("")] + graph + [axis, Text("")] + models, w,
-             (f"updated {state['at']}" + (" · offline, retrying" if state["failed"] else "")) if state["at"]
-             else ("offline, retrying" if state["failed"] else "loading…"))
+             (f"updated {state['at']}" + (f" · {state['failed']}" if state["failed"] else "")) if state["at"]
+             else (state["failed"] or "loading…"))
     return Group(b1, b2, b3)
 
 
@@ -200,22 +200,42 @@ def safe_render(state, console):
                     style="#ffb4ab")
 
 
+def valid(key, val):
+    """Only replace good data with data that looks right (a rejected token can return [] or an error object)."""
+    if key == "usage":
+        return isinstance(val, list) and any(isinstance(p, dict) and p.get("metrics") for p in val)
+    return isinstance(val, dict) and isinstance(val.get("entries"), list)
+
+
+def fetcher(state):
+    """Background thread: the screen keeps redrawing (countdowns, resize) while tokscale is slow or offline."""
+    while True:
+        if not os.access(TOKSCALE, os.X_OK):
+            state["failed"] = "tokscale not installed: npm i --prefix ~/.local/share/tokscale --save-exact tokscale@4.25.0"
+        else:
+            ok = True
+            for key, args in (("usage", ("usage",)), ("today", ("--today",)),
+                              ("hourly", ("hourly", "--since", (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")))):
+                val = tokscale(*args)
+                if valid(key, val):
+                    state[key] = val  # shown as soon as each call lands
+                else:
+                    ok = False
+            state["failed"] = "" if ok else "offline, retrying"
+            if ok:
+                state["at"] = datetime.now().strftime("%H:%M")  # stamp only fresh, complete data
+        time.sleep(REFRESH)
+
+
 def main():
+    import threading
     console = Console()
-    state = {"usage": None, "today": None, "hourly": None, "at": "", "failed": False}
+    state = {"usage": None, "today": None, "hourly": None, "at": "", "failed": ""}
+    threading.Thread(target=fetcher, args=(state,), daemon=True).start()
     with Live(safe_render(state, console), console=console, screen=True, auto_refresh=False) as live:
-        while True:
-            got = [tokscale("usage"), tokscale("--today"),
-                   tokscale("hourly", "--since", (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d"))]
-            for key, val in zip(("usage", "today", "hourly"), got):
-                if val is not None:
-                    state[key] = val
-            state["failed"] = any(v is None for v in got)
-            if not state["failed"]:
-                state["at"] = datetime.now().strftime("%H:%M")  # stamp only fresh data
-            for _ in range(REFRESH):  # redraw each second: countdowns, resizes, theme changes
-                live.update(safe_render(state, console), refresh=True)
-                time.sleep(1)
+        while True:  # redraw each second: countdowns, resizes, theme changes
+            live.update(safe_render(state, console), refresh=True)
+            time.sleep(1)
 
 
 if __name__ == "__main__":

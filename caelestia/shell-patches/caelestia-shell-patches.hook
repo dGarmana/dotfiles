@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = caelestia-shell
+
+[Action]
+Description = Re-applying local Caelestia shell patches (lock screen AQI, feels-like fix)...
+When = PostTransaction
+Exec = /usr/bin/python3 -I /usr/local/bin/caelestia-shell-patches

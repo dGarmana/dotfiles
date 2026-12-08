@@ -10,6 +10,8 @@ Patches:
   weather-aqi     services/Weather.qml: fetch US AQI (Open-Meteo air quality) next to the weather -> Weather.aqi / aqiLabel
   lock-aqi        modules/lock/weather/BriefInfo.qml: "AQI 171 • Unhealthy" line on the lock screen weather card
   lock-feelslike  modules/lock/weather/BriefInfo.qml: upstream bug, "Feels like" showed the real temperature
+  lock-colon      modules/lock/center/Clock.qml: "14:50" instead of "14 50" on the lock screen
+  bar-colon       modules/bar/components/Clock.qml: sideways ":" (two small dots) between the stacked hour and minute
 """
 import os, sys
 
@@ -86,6 +88,62 @@ patch("lock-aqi", "modules/lock/weather/BriefInfo.qml", "shell-patches: lock aqi
         color: Colours.palette.m3onSurfaceVariant
         font: Tokens.font.body.large
     }
+''')
+
+patch("lock-colon-width", "modules/lock/center/Clock.qml", "colon.implicitWidth",
+'''    implicitWidth: hours.implicitWidth + minutes.implicitWidth + Tokens.spacing.small
+''',
+'''    implicitWidth: hours.implicitWidth + colon.implicitWidth + minutes.implicitWidth + Tokens.spacing.small * 3
+''')
+
+patch("lock-colon", "modules/lock/center/Clock.qml", "shell-patches: lock colon",
+'''    StyledText {
+        id: minutes
+''',
+'''    StyledText {
+        // shell-patches: lock colon
+        id: colon
+
+        x: hours.implicitWidth + Tokens.spacing.small
+        y: -root.calcTopOff(hourMetrics)
+        text: ":"
+        color: Colours.palette.m3primary
+        opacity: 0.8
+        font: hours.font
+    }
+
+    StyledText {
+        id: minutes
+''')
+
+patch("bar-colon", "modules/bar/components/Clock.qml", "shell-patches: bar colon",
+'''        StyledText {
+            Layout.topMargin: -parent.spacing - 4
+            Layout.alignment: Qt.AlignHCenter
+            text: Time.minuteStr
+''',
+'''        // shell-patches: bar colon (a sideways ":" - two small dots - so the stacked clock stays compact)
+        Row {
+            Layout.topMargin: -parent.spacing + 2
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 4
+
+            Repeater {
+                model: 2
+
+                StyledRect {
+                    implicitWidth: 4
+                    implicitHeight: 4
+                    radius: 2
+                    color: root.colour
+                }
+            }
+        }
+
+        StyledText {
+            Layout.topMargin: -parent.spacing + 2
+            Layout.alignment: Qt.AlignHCenter
+            text: Time.minuteStr
 ''')
 
 sys.exit(1 if failed else 0)

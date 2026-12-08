@@ -1,4 +1,4 @@
---- a/scripts/audioinfo.py
+--- /dev/null
 +++ b/scripts/audioinfo.py
 @@ -0,0 +1,57 @@
 +#!/usr/bin/env python3

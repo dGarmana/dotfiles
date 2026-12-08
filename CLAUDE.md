@@ -161,11 +161,12 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
 - `.gitignore` is a **whitelist**: only `hypr/`, `kitty/`, `alacritty/`, `caelestia/`, `uwsm/`, `waybar/`, `mako/`, `fuzzel/`, `pkglist/`, `inir-patches/`, `CLAUDE.md` are tracked.
   `pkglist/` holds explicitly installed packages (`native.txt`, `foreign.txt` = AUR + local); refresh with `pkglist/update.sh` after installing/removing things.
   iNiR-generated colour files (`alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, `kitty/theme.conf`, `kitty/current-theme.conf`) are ignored on purpose.
-  Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `niri/` and `quickshell/` are not tracked (iNiR manages them).
+  Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `quickshell/` is not tracked and of `niri/` only `config.d/90-user-extra.kdl` is (iNiR manages the rest).
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to scrolling layout`). Small, one topic per commit.
 - Commit only when I ask. **Backed up to a private GitHub repo** (`origin` = github.com/dGarmana/dotfiles, branch `main`, since 2026-12-08):
   push after committing. Keep it private; scan new files for secrets before pushing.
-- **Not in this repo** (live outside the whitelist): `fish/config.fish` (Caelestia/iNiR colour + starship switch), `starship.toml`,
-  `niri/config.d/90-user-extra.kdl`, `environment.d/cursor.conf`, `autostart/nm-applet.desktop`, wallpapers in `~/Pictures/Wallpapers`.
+- Also tracked (2026-12-08): `fish/` (config.fish, conf.d; not `fish_variables`), `starship.toml` (its `[palettes.ii]` block is
+  rewritten by iNiR on re-theme, so expect colour-only diffs there), `niri/config.d/90-user-extra.kdl` only, `environment.d/`,
+  `autostart/nm-applet.desktop` only. Wallpapers (`~/Pictures/Wallpapers`) are not in git.
   Root-side installs are reproducible from this repo: `caelestia/shell-patches/install.sh`, `caelestia/sddm-extras/install.sh`
   (the SDDM sudoers rule + theme come from the steps in the "Login screen (SDDM)" note).

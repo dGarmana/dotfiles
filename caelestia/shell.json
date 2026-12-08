@@ -4,33 +4,71 @@
             "enabled": false
         }
     },
+    "bar": {
+        "activeWindow": {
+            "compact": true
+        },
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "lockStatus"
+            },
+            {
+                "enabled": false,
+                "id": "audio"
+            },
+            {
+                "enabled": false,
+                "id": "microphone"
+            },
+            {
+                "enabled": false,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": true,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": true,
+                "id": "battery"
+            }
+        ]
+    },
     "general": {
         "idle": {
             "lockBeforeSleep": true,
             "timeouts": [
                 {
-                    "timeout": 300,
-                    "idleAction": "lock"
+                    "enabled": true,
+                    "idleAction": "lock",
+                    "inhibitWhenAudio": false,
+                    "inhibitWhenCharging": false,
+                    "respectInhibitors": true,
+                    "timeout": 300
                 },
                 {
-                    "timeout": 600,
+                    "enabled": true,
                     "idleAction": "dpms off",
-                    "returnAction": "dpms on"
+                    "inhibitWhenAudio": false,
+                    "inhibitWhenCharging": false,
+                    "respectInhibitors": true,
+                    "returnAction": "dpms on",
+                    "timeout": 600
                 }
             ]
         }
+    },
+    "lock": {
+        "enableFprint": false
     },
     "services": {
         "clockFormat": "TwentyFourHour",
         "sensorUnits": "Celsius",
         "weatherUnits": "Celsius"
-    },
-    "lock": {
-        "enableFprint": false
-    },
-    "bar": {
-        "activeWindow": {
-            "compact": true
-        }
     }
 }

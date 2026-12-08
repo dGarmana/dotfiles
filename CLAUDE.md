@@ -186,8 +186,8 @@ Features in the diffs:
 - **Battery popup**: health + cycles, wattage, "80% charge limit" switch, top 3 apps by live CPU.
 - **Dashboard battery tank**: health and cycles on separate lines, wattage.
 - **Volume popup**: per-app sliders. **Volume OSD** (right edge): "⋯" expands Android-style per-app sliders.
-- **Unread badge** (`unread-badge.patch`): slim pill in the top-right frame strip (frame 10 px + gap 8 px, so it never covers windows), on the
-  focused monitor only. A notification is unread from arrival until the sidebar opens; it counts once its popup is gone; resident and transient
+- **Unread badge** (`unread-badge.patch`): a tab that bulges out of the right screen frame (its own blob `badgeBg` in ContentWindow,
+  like the drawers), 22% down the screen: below title bars, above the volume OSD. Covers a short bit of a window's scrollbar there. Focused monitor only. A notification is unread from arrival until the sidebar opens; it counts once its popup is gone; resident and transient
   ones never count; restored ones after a restart count as read. "9+" cap, error colour if any is critical, muted bell always shown during DND,
   hidden during popups, sidebar and screen sharing. Click opens the sidebar.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.

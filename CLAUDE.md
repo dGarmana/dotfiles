@@ -50,7 +50,7 @@ Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shi
 Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Caelestia dotfiles installer (it would overwrite the Lua Hypr config).
 The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.
 On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
-Kept: hypridle + hyprlock (lock is hyprlock, not Caelestia's, to stay away from the Quickshell PAM/fprintd wedge) · cliphist (Super+V via fuzzel) · nm-applet · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
+Kept: hypridle + hyprlock (lock is hyprlock, not Caelestia's, to stay away from the Quickshell PAM/fprintd wedge) · cliphist (Super+V via fuzzel) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
 
 **Noctalia was removed** (replaced by the stack above). It's still installed and `noctalia/` is still tracked, but don't add `noctalia msg` calls back.

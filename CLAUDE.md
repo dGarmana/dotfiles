@@ -74,10 +74,13 @@ Colour + options template: `caelestia/templates/sddm-theme.conf` (edit THIS, not
 **Caelestia shell patches** (`caelestia/shell-patches/apply.py`, installed as `/usr/local/bin/caelestia-shell-patches`; idempotent,
 prints OK/already/FAILED): `Weather.qml` also fetches US AQI (Open-Meteo air quality) → `Weather.aqi/aqiLabel`; lock screen weather card
 (`modules/lock/weather/BriefInfo.qml`) shows "AQI n • label" and "Feels like" uses the real feels-like (upstream showed the plain temp).
+Clock colon: lock screen `20:03` (`modules/lock/center/Clock.qml`); bar = two small dots between the stacked hour/minute (a full ":" row
+wasted bar height). Preview a shell patch without installing: copy /etc/xdg/quickshell/caelestia to a temp dir, run apply.py on it,
+`caelestia shell -k`, `qs -p <copy> -d` (with QT_QPA_PLATFORMTHEME=qt6ct), screenshot, kill, `caelestia shell -d`.
 Re-applied automatically after every caelestia-shell install/upgrade by `/etc/pacman.d/hooks/caelestia-shell-patches.hook`.
 If the hook prints FAILED, upstream changed the anchor code: fix the anchors in apply.py and run `caelestia/shell-patches/install.sh`.
 Login screen extras (`caelestia/sddm-extras/`, installed by its `install.sh` as root; no sudoers): top-left card = weather laid out like the lock screen card
-(condition / temp + icon / feels like / AQI / high-low) instead of "Good afternoon" (`/usr/local/bin/sddm-weather`, `sddm-weather.timer`: boot+20 s, then every 30 min; ip-api.com location like
+(condition / temp + icon / feels like / AQI / high-low) instead of "Good afternoon"; login clock gets a ":" (`components/MainClock.qml`, patched by the same script) (`/usr/local/bin/sddm-weather`, `sddm-weather.timer`: boot+20 s, then every 30 min; ip-api.com location like
 Caelestia, Open-Meteo weather/air quality; keeps the last good `config/welcome.json` when offline, card shows "as of HH:MM"); our
 `WelcomeText.qml` replaces the theme's and is re-installed by the weather script if a theme update restores the original.
 Top-right card = fastfetch (kernel/CPU/GPU/RAM/disk/pkgs/last `-Syu`) instead of a random quote (`sddm-fastfetch.service` at boot writes

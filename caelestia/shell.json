@@ -1,0 +1,31 @@
+{
+    "appearance": {
+        "transparency": {
+            "enabled": false
+        }
+    },
+    "general": {
+        "idle": {
+            "lockBeforeSleep": true,
+            "timeouts": [
+                {
+                    "timeout": 300,
+                    "idleAction": "lock"
+                },
+                {
+                    "timeout": 600,
+                    "idleAction": "dpms off",
+                    "returnAction": "dpms on"
+                }
+            ]
+        }
+    },
+    "services": {
+        "clockFormat": "TwentyFourHour",
+        "sensorUnits": "Celsius",
+        "weatherUnits": "Celsius"
+    },
+    "lock": {
+        "enableFprint": false
+    }
+}

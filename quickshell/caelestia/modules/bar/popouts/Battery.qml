@@ -145,6 +145,37 @@ Column {
         text: (UPower.onBattery ? "Power draw: %1 W" : "Charging at: +%1 W").arg(rate.toFixed(1))
     }
 
+    // Top apps by live CPU use (CPU is the main battery drain), via ~/.config/battery-limit/top-apps.sh
+    StyledText {
+        id: topApps
+        property string info: ""
+        visible: UPower.displayDevice.isLaptopBattery && info !== ""
+        text: info
+        color: Colours.palette.m3onSurfaceVariant
+
+        Process {
+            id: topProc
+            command: ["sh", Quickshell.env("HOME") + "/.config/battery-limit/top-apps.sh"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const rows = text.trim().split("\n").filter(l => l).map(l => {
+                        const i = l.lastIndexOf(" ");
+                        return `${l.slice(0, i)} ${l.slice(i + 1)}%`;
+                    });
+                    topApps.info = rows.length ? "Top CPU:\n  " + rows.join("\n  ") : "";
+                }
+            }
+        }
+
+        Timer {
+            running: true // popup is only loaded while open
+            interval: 4000
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: if (!topProc.running) topProc.running = true
+        }
+    }
+
     Loader {
         asynchronous: true
         anchors.horizontalCenter: parent.horizontalCenter

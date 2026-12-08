@@ -42,5 +42,5 @@
 !/niri/config.d/90-user-extra.kdl
 # PipeWire user overrides (sample-rate switching)
 !/pipewire/
-# quickshell: full Caelestia copy lives here (overrides /etc/xdg), only my edited files are tracked (force-added)
+# no quickshell/caelestia copy: Caelestia runs from /etc/xdg, edits live in caelestia/shell-patches
 !/battery-limit/

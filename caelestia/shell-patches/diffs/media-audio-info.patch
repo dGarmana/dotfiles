@@ -1,0 +1,120 @@
+--- a/modules/dashboard/media/Details.qml
++++ b/modules/dashboard/media/Details.qml
+@@ -1,5 +1,7 @@
+ import QtQuick
+ import QtQuick.Layouts
++import Quickshell
++import Quickshell.Io
+ import Quickshell.Services.Mpris
+ import Caelestia.Components
+ import Caelestia.Config
+@@ -62,8 +64,99 @@
+         animate: true
+     }
+ 
++    // ── Audio path info (source → output, bit-perfect check) ──
++    property var audioInfo: ({})
++
++    function fmtShort(f: string): string {
++        if (!f) return "?";
++        const m = f.match(/^([FSU])(\d+)/);
++        return m ? (m[1] === "F" ? `${m[2]}f` : `${m[2]}-bit`) : f;
++    }
++    function khz(r: int): string {
++        return r ? `${(r / 1000).toFixed(r % 1000 ? 1 : 0)} kHz` : "?";
++    }
++    function chans(c: int): string {
++        return c === 1 ? "Mono" : c === 2 ? "Stereo" : c ? `${c}ch` : "";
++    }
++
++    Process {
++        id: audioProc
++        command: ["python3", "-I", Quickshell.shellDir + "/scripts/audioinfo.py",
++            Players.active?.identity ?? "", String(Players.active?.metadata?.["xesam:url"] ?? "")]
++        stdout: StdioCollector {
++            onStreamFinished: {
++                try { root.audioInfo = JSON.parse(text); } catch (e) { root.audioInfo = {}; }
++            }
++        }
++    }
++
++    Timer {
++        running: root.visible && (Players.active?.isPlaying ?? false)
++        interval: 3000
++        repeat: true
++        triggeredOnStart: true
++        onTriggered: if (!audioProc.running) audioProc.running = true
++    }
++
++    // Short chips that wrap onto new lines instead of being cut off
++    readonly property var audioChips: {
++        const i = root.audioInfo, f = i.file, s = i.src, o = i.sink, out = [];
++        if (f) {
++            if (f.codec) out.push({ t: f.codec.toUpperCase(), c: 1 });
++            if (f.bits) out.push({ t: `${f.bits}-bit`, c: 1 });
++            if (f.kbps) out.push({ t: `${f.kbps} kb/s`, c: 1 });
++        }
++        if (s) {
++            out.push({ t: root.khz(f?.rate ?? s.rate) });
++            if (o) out.push({ t: `${root.fmtShort(s.format)} → ${root.fmtShort(o.format)}` });
++            if (root.chans(s.channels)) out.push({ t: root.chans(s.channels) });
++        }
++        if (o) {
++            const src = f?.rate ?? s?.rate ?? 0;
++            out.push(src && src !== o.rate
++                ? { t: `⚠ ${root.khz(src)} → ${root.khz(o.rate)}`, c: 2 }
++                : { t: "✓ Native rate", c: 3 });
++            if (i.latencyMs) out.push({ t: `${Math.round(i.latencyMs)} ms` });
++        }
++        return out;
++    }
++
++    Flow {
++        Layout.fillWidth: true
++        Layout.topMargin: Tokens.spacing.small
++        visible: root.audioChips.length > 0
++        spacing: 3
++
++        Repeater {
++            model: root.audioChips
++
++            Rectangle {
++                required property var modelData
++                implicitWidth: chipText.implicitWidth + 10
++                implicitHeight: chipText.implicitHeight + 2
++                radius: height / 2
++                color: modelData.c === 2 ? Colours.palette.m3errorContainer
++                     : modelData.c === 3 ? Colours.palette.m3primaryContainer
++                     : modelData.c === 1 ? Colours.palette.m3tertiaryContainer
++                     : Colours.palette.m3surfaceContainerHigh
++
++                StyledText {
++                    id: chipText
++                    anchors.centerIn: parent
++                    text: parent.modelData.t
++                    font.family: Tokens.font.label.small.family
++                    font.pointSize: Tokens.font.label.small.pointSize * 0.85
++                    color: parent.modelData.c === 2 ? Colours.palette.m3onErrorContainer
++                         : parent.modelData.c === 3 ? Colours.palette.m3onPrimaryContainer
++                         : parent.modelData.c === 1 ? Colours.palette.m3onTertiaryContainer
++                         : Colours.palette.m3onSurfaceVariant
++                }
++            }
++        }
++    }
++
+     RowLayout {
+-        Layout.topMargin: Tokens.spacing.extraLargeIncreased
++        Layout.topMargin: Tokens.spacing.small
+         Layout.fillWidth: true
+         spacing: Tokens.spacing.small
+ 
+@@ -119,7 +212,7 @@
+     }
+ 
+     ButtonRow {
+-        Layout.topMargin: Tokens.spacing.largeIncreased
++        Layout.topMargin: Tokens.spacing.small
+         Layout.fillWidth: true
+         spacing: Tokens.spacing.extraSmall
+ 

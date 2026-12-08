@@ -171,16 +171,25 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit.
   Root-side installs are reproducible from this repo: `caelestia/shell-patches/install.sh`, `caelestia/sddm-extras/install.sh`
   (the SDDM sudoers rule + theme come from the steps in the "Login screen (SDDM)" note).
 
-## Caelestia music-panel audio info (2026-12-08)
-The whole shell is **copied** from `/etc/xdg/quickshell/caelestia` to `~/.config/quickshell/caelestia` (user copy wins), so package
-updates no longer reach it. Only the edited files are tracked (force-added): `modules/dashboard/media/Details.qml` (audio-format chips:
-rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency; tighter margins so the fixed-height panel fits) and `scripts/audioinfo.py`
-(reads pw-dump + ffprobe for local files). After a caelestia-shell update: re-copy from /etc/xdg, then `git checkout` those two files.
-Battery wattage (UPower `changeRate`) also added: `modules/bar/popouts/Battery.qml` ("Power draw: X W" / "Charging at: +X W") and `modules/dashboard/performance/BatteryTank.qml` (under time left). Re-checkout these too after a re-copy.
-80% charge limit: HP BIOS "Battery Health Manager" (no sysfs charge_control_end_threshold on this model). `battery-limit/install.sh` (run once with sudo) installs `/usr/local/bin/battery-limit on|off|status` + `/etc/sudoers.d/battery-limit`; the bar battery popup (`Battery.qml`) has a switch for it. No BIOS password is set, so Linux can write it.
-Battery wear (popup + dashboard tank) comes from `battery-limit/health.sh`: with the 80% limit on, HP reports energy_full as the capped value (~80%), so the real health is cached in `~/.cache/battery-health` from the last reading with the limit off. Volume popup (`AudioPopout.qml`) has a per-app mixer (Stream/Output/Audio nodes from `Audio.streams`; click icon = mute, scroll = ±5%). Caelestia already had one in Nexus (Super+I → Audio).
-Battery popup also lists the top 3 apps by live CPU (`battery-limit/top-apps.sh`, `top` 1 s sample, % of whole CPU, hidden under 0.5%); refreshes every 4 s only while the popup is open.
-Volume OSD (right edge, `modules/osd/Content.qml`): "⋯" button under the sliders expands Android-style per-app vertical sliders with app icons (click icon = mute, scroll = ±5%). Collapses when the OSD hides.
-Auto DND: `services/Notifs.qml` hides notification popups while the screen is shared (Hyprland `screencast` event); they still land in the sidebar. Hiding popups during fullscreen is Caelestia's own setting (Super+I → Notifications, fullscreen → Off).
-Browsers don't expose bitrate over MPRIS, so kb/s only shows for local files.
-`pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate instead of resampling to 48 kHz.
+## Caelestia shell customisations (2026-12-08)
+The shell runs from the system install `/etc/xdg/quickshell/caelestia` (no user copy in `~/.config/quickshell/caelestia`: a copy there
+would override /etc/xdg and stop receiving updates and patches). All edits live in `caelestia/shell-patches/`:
+`apply.py` (anchor patches: AQI, clocks) + `diffs/*.patch` (unified diffs, one per feature). `install.sh` installs them to
+`/usr/local/bin/caelestia-shell-patches` + `/usr/local/share/caelestia-shell-patches/diffs`, and a pacman hook re-applies them after every
+caelestia-shell update. A FAILED patch means upstream changed that file; the shell still runs, just without that feature.
+To change a feature: rebuild the stock tree (copy /etc/xdg, `patch -R` the diffs in reverse order), edit a scratch copy, and regenerate
+the diff from stock (`diff -u --label a/<rel> --label b/<rel>`; new files use `--label /dev/null`). Preview with the repo's `apply.py <copy>`
+(it prefers its sibling `diffs/`). To install a CHANGED diff, first reinstall caelestia-shell and delete `scripts/audioinfo.py` (stock files),
+then run `install.sh`: apply.py only knows "this exact diff applied" or "stock", so an older applied version just reports FAILED and keeps running.
+Diffs apply with no fuzz (-F0). After a caelestia-shell upgrade, check `caelestia shell -l` too: a diff can apply cleanly yet break QML
+if upstream renamed something it uses.
+Features in the diffs:
+- **Music panel** (Super+Shift+D → Media): audio-format chips (rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency),
+  from `scripts/audioinfo.py` (pw-dump + ffprobe for local files). Browsers don't expose bitrate over MPRIS.
+- **Battery popup**: health + cycles, wattage, "80% charge limit" switch, top 3 apps by live CPU.
+- **Dashboard battery tank**: health and cycles on separate lines, wattage.
+- **Volume popup**: per-app sliders. **Volume OSD** (right edge): "⋯" expands Android-style per-app sliders.
+- **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.
+Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
+caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).
+`pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate.

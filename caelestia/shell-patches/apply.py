@@ -12,6 +12,18 @@ Patches:
   lock-feelslike  modules/lock/weather/BriefInfo.qml: upstream bug, "Feels like" showed the real temperature
   lock-colon      modules/lock/center/Clock.qml: "14:50" instead of "14 50" on the lock screen
   bar-colon       modules/bar/components/Clock.qml: sideways ":" (two small dots) between the stacked hour and minute
+
+Diff patches (diffs/*.patch, unified diffs against the stock files, applied with `patch -p1`; each one is all-or-nothing):
+  media-audio-info(-script)  music panel audio-format chips + scripts/audioinfo.py
+  battery-popup              bar battery popup: health/cycles, wattage, 80% limit switch, top CPU apps
+  battery-dashboard          dashboard battery tank: health + cycles, wattage
+  audio-app-mixer            bar volume popup: per-app sliders
+  osd-app-sliders            volume OSD: Android-style "more" button with per-app sliders
+  notifs-auto-dnd            hide notification popups while screen sharing
+Diffs are read from ./diffs next to this script if present (repo checkout), else /usr/local/share/caelestia-shell-patches/diffs.
+They apply with no fuzz (-F0), so changed upstream context FAILS instead of landing in the wrong place.
+A diff is either fully applied ("already") or applies to the stock file ("OK"); an OLDER version of a diff is neither,
+so after changing a diff, reinstall caelestia-shell (stock files) and delete scripts/audioinfo.py before applying.
 """
 import os, sys
 
@@ -145,5 +157,31 @@ patch("bar-colon", "modules/bar/components/Clock.qml", "shell-patches: bar colon
             Layout.alignment: Qt.AlignHCenter
             text: Time.minuteStr
 ''')
+
+import glob, subprocess
+
+def diffpatch(path):
+    global failed
+    name = os.path.basename(path)[:-len(".patch")]
+    def run(*args):
+        with open(path) as f:
+            return subprocess.run(["patch", "-d", ROOT, "-p1", "-s", "-f", "--no-backup-if-mismatch", *args],
+                                  stdin=f, capture_output=True).returncode == 0
+    # "already" check allows normal fuzz: a later diff (e.g. unread-badge) may edit lines right next to this one.
+    # Applying uses no fuzz, so changed upstream context FAILS instead of landing in the wrong place.
+    if run("-R", "--dry-run"):
+        print(f"already {name}")
+    elif run("-N", "-F0", "--dry-run") and run("-N", "-F0"):
+        print(f"OK      {name}")
+    else:
+        print(f"FAILED  {name}: upstream changed the patched code"); failed = True
+
+here = os.path.dirname(os.path.realpath(__file__))
+# The diffs next to this script win (repo checkout, for previews); the installed copy has none there.
+for d in (os.path.join(here, "diffs"), "/usr/local/share/caelestia-shell-patches/diffs"):
+    if os.path.isdir(d):
+        for p in sorted(glob.glob(os.path.join(d, "*.patch"))):
+            diffpatch(p)
+        break
 
 sys.exit(1 if failed else 0)

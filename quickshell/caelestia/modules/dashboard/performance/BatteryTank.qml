@@ -31,7 +31,7 @@ StyledClippingRect {
             onStreamFinished: {
                 const [pct, cycles] = text.trim().split(" ");
                 if (pct && pct !== "?")
-                    root.healthStr = `${pct}% health` + (+cycles ? ` · ${cycles} cyc` : "");
+                    root.healthStr = `${pct}% health` + (+cycles ? `\n${cycles} cycles` : "");
             }
         }
     }

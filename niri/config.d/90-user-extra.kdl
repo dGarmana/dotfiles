@@ -1,0 +1,69 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 90 — Your personal overrides
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// This file is YOURS. iNiR updates will never overwrite it.
+// Put any custom configuration here: extra binds, per-app window rules,
+// output configuration, named workspaces, etc.
+//
+// Since Niri evaluates config top-to-bottom, settings here take effect
+// after all other config.d files. For window-rule properties, all matching
+// rules accumulate. For scalar values (like gaps), the last one wins.
+//
+// Examples:
+//
+//   // Named workspaces (sticky, always present)
+//   workspace "browser"
+//   workspace "code"
+//   workspace "music"
+//
+//   // Per-app workspace assignment
+//   window-rule {
+//       match app-id="firefox"
+//       open-on-workspace "browser"
+//   }
+//
+//   // Extra keybind
+//   binds {
+//       Mod+P { spawn "rofi" "-show" "drun"; }
+//   }
+//
+//   // Output config for your specific monitor
+//   output "DP-1" {
+//       mode "3440x1440@100.000"
+//       scale 1
+//       position x=0 y=0
+//   }
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Maximize a window to the screen edges (no gaps), like apps that open maximized.
+// Press again to restore.
+binds {
+    Mod+M { maximize-window-to-edges; }
+    // PrtScr opens iNiR's region toolbar (same as Mod+Shift+S) instead of niri's built-in screenshot UI.
+    Print { spawn "inir" "region" "menu"; }
+    // Dashboard on the 2nd monitor: btop left, usage dashboard (Claude + Antigravity) right (~/.local/bin/ai-dash).
+    Mod+Shift+D { spawn "/home/coupdefri/.local/bin/ai-dash"; }
+}
+
+// Smaller gaps between windows and to the screen edges/bar (iNiR default is 25).
+layout {
+    gaps 12
+}
+
+// ai-dash windows open on the external monitor.
+window-rule {
+    match app-id="^dash-(top|agy)$"
+    default-column-width { proportion 0.5; }
+    open-on-output "HDMI-A-1"
+    open-focused false
+    // Always solid (overrides iNiR's 0.9 dimming of unfocused windows).
+    opacity 1.0
+}
+
+// Open the AI dashboard at login (TV if connected, else workspace 2).
+spawn-at-startup "/home/coupdefri/.local/bin/ai-dash"
+
+// Chrome colour is one shared policy file; Hyprland writes Caelestia's colour into it
+// (hypr/scripts/chrome-theme.sh), so put iNiR's back at niri login.
+spawn-at-startup "bash" "-c" "~/.config/quickshell/inir/scripts/colors/modules/40-chrome.sh"

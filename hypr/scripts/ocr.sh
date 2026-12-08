@@ -3,17 +3,32 @@
 # grim captures at 2x for better recognition; languages: English + Indonesian if installed (tesseract-data-ind),
 # override with OCR_LANG=eng+jpn etc. Notifies via gdbus (notify-send is broken until the next full upgrade).
 notify() {
+    # "--" so text starting with "-" isn't read as a gdbus option
     gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
-        --method org.freedesktop.Notifications.Notify "Text Extractor" 0 "edit-paste" "$1" "$2" '[]' '{}' 3000 >/dev/null 2>&1
+        --method org.freedesktop.Notifications.Notify -- "Text Extractor" 0 "edit-paste" "$1" "$2" '[]' '{}' 3000 >/dev/null 2>&1
 }
+# Preview only: whole UTF-8 characters, and no Markdown/HTML that Caelestia would render (links, images, emphasis)
+preview() { head -c 120 | iconv -c -f utf-8 -t utf-8 | tr '<>*_`#[]()!' '           '; }
+
 geom=$(slurp) || exit 0                      # Esc = cancel quietly
 langs=$(tesseract --list-langs 2>/dev/null)
 lang=${OCR_LANG:-eng$(printf '%s\n' "$langs" | grep -qx ind && echo +ind)}
-text=$(grim -s 2 -g "$geom" - | tesseract stdin stdout -l "$lang" --psm 6 2>/dev/null | sed -e 's/[[:space:]]*$//' | sed -e '/./,$!d')
+
+tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/ocr.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+if ! grim -s 2 -g "$geom" "$tmp/shot.png" 2>"$tmp/err"; then
+    notify "Screenshot failed" "$(preview < "$tmp/err")"; exit 1
+fi
+if ! tesseract "$tmp/shot.png" "$tmp/out" -l "$lang" --psm 6 2>"$tmp/err"; then
+    notify "Text recognition failed ($lang)" "$(grep -v '^Estimating\|^Detected' "$tmp/err" | preview)"; exit 1
+fi
+text=$(sed -e 's/[[:space:]]*$//' "$tmp/out.txt" | sed -e '/./,$!d')
 if [ -z "$(printf '%s' "$text" | tr -d '[:space:]')" ]; then
     notify "No text found" "Try a bigger or sharper area."
     exit 1
 fi
-printf '%s' "$text" | wl-copy
+if ! printf '%s' "$text" | wl-copy; then
+    notify "Couldn't copy to clipboard" "wl-copy failed"; exit 1
+fi
 lines=$(printf '%s\n' "$text" | wc -l)
-notify "Copied $lines line(s)" "$(printf '%s' "$text" | head -c 120)"
+notify "Copied $lines line(s)" "$(printf '%s' "$text" | preview)"

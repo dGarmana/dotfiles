@@ -189,7 +189,7 @@ Features in the diffs:
 - **Unread badge** (`unread-badge.patch`): bulges down from the top frame at the top-right corner (own blob `badgeBg` in ContentWindow),
   bell + count. Notification popups stack under it (notifications Wrapper `extraTop`), so it's never hidden by them. A popup that times out
   shrinks up into it and the count pops when it lands; dismissed popups keep the normal slide-away. Covers part of the top-right window's
-  close button (fine: windows are closed with Super+Q). Read model: unread from arrival until the sidebar opens; counts once its popup
+  close button (fine: windows are closed with Super+Q). Read model: unread from arrival until the sidebar has been open 1 s (so a hover flicker from the cursor warp on Super+Left/Right does not wipe it); counts once its popup
   is gone; resident/transient never count; restored ones after a restart are read. 9+ cap, red if critical, focused monitor only, hidden
   while the sidebar is open or the screen is shared; muted bell always shown during DND.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.

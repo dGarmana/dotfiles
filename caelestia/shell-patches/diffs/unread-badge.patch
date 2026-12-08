@@ -10,27 +10,32 @@
  
 --- a/services/Notifs.qml
 +++ b/services/Notifs.qml
-@@ -31,6 +31,19 @@
+@@ -31,6 +31,24 @@
          return false;
      }
  
-+    // shell-patches: unread badge. A notification is unread from arrival until the sidebar is opened;
++    // shell-patches: unread badge. A notification is unread from arrival until the sidebar has been open ~1 s;
 +    // it only counts once its popup is gone (or it never had one), and resident/transient ones never count.
 +    readonly property bool sidebarOpen: ShellState.anySidebarOpen()
 +    readonly property list<NotifData> unreadList: list.filter(n => n.unread && !n.closed && !n.popup && !n.resident && !(n.notification?.transient ?? false))
 +    readonly property int unreadCount: unreadList.length
 +    readonly property bool unreadCritical: unreadList.some(n => n.urgency === NotificationUrgency.Critical)
 +
-+    onSidebarOpenChanged: {
-+        if (sidebarOpen)
-+            for (const n of list)
++    // Only count as read once the sidebar has stayed open ~1 s, so a hover pass-through or flicker
++    // (e.g. the cursor warping to the screen edge on Super+Left/Right) doesn't wipe the count.
++    Timer {
++        running: root.sidebarOpen
++        interval: 1000
++        onTriggered: {
++            for (const n of root.list)
 +                n.unread = false;
++        }
 +    }
 +
      // Auto Do Not Disturb while sharing the screen (Hyprland "screencast>>1,<owner>" event from the portal)
      property bool screenSharing: false
  
-@@ -110,6 +123,7 @@
+@@ -110,6 +128,7 @@
  
              const comp = notifComp.createObject(root, {
                  popup: root.shouldShowPopup(),

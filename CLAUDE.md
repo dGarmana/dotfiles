@@ -57,6 +57,9 @@ Kept: cliphist (Super+V via fuzzel) · grim + slurp + swappy · wpctl / playerct
 so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is no longer started** (it would lock a second time); hyprlock + hypridle.conf
 stay as a fallback. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
 wedges fprintd (see the fingerprint note above). Password only, same as hyprlock had. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
+Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
+is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.
+The starship prompt pills use 26 hard-coded hex colors in `starship.toml`, so they don't follow either theme.
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

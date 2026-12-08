@@ -92,7 +92,9 @@ hl.bind(mainMod .. " + W",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
 hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(launchPrefix .. "nwg-look"))
 hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(launchPrefix .. "pavucontrol"))
-hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd("pidof fuzzel || fuzzel"))
+hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
+hl.bind(mainMod .. " + SHIFT + D",  hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
+hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("caelestia shell drawers toggle session"))
 hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 ---------------------------
@@ -128,7 +130,7 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'grim - | swappy -f -'"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'"))
 
 -- Notifications
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("makoctl restore"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle sidebar"))
 
 -------------------------------
 ---- WORKSPACES & MONITORS ----

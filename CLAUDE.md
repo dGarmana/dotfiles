@@ -88,6 +88,9 @@ Top-right card = fastfetch (kernel/CPU/GPU/RAM/disk/pkgs/last `-Syu`) instead of
 `config/quotes.json`; OS/host left out, the theme's caelestiafetch card shows them; serial number never shown). Quote box is Qt StyledText
 (no tables/CSS) and forced italic. Edit the files here, then re-run `install.sh`. Preview: copy the theme to a temp dir and run
 `QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=xcb sddm-greeter-qt6 --test-mode --theme <dir>`.
+Window borders/shadow follow Caelestia's colours: template `caelestia/templates/hypr-colors.lua` → `~/.local/state/caelestia/theme/hypr-colors.lua`,
+loaded by `hypr/config/colors.lua` (falls back to Cachy colours if missing); `caelestia/cli.json` postHooks run `hyprctl reload` after each colour change.
+Animations (`hypr/config/animations.lua`) use Material 3 curves like Caelestia; layers only fade (Caelestia animates its own panels).
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

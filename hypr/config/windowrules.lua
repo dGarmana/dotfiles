@@ -123,3 +123,10 @@ hl.layer_rule({
   blur = true,
   ignore_alpha = 0.3,
 })
+
+-- Ricing showcase (hypr/scripts/rice-showcase.sh): tiled in a 2x2 grid on workspace 10 (lua:grid layout, misc.lua),
+-- out of the way of the normal scrolling workspaces (or closed with Super+Q).
+hl.window_rule({
+    match     = { class = "^showcase-.*$" },
+    workspace = "10",
+})

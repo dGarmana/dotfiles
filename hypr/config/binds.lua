@@ -95,7 +95,8 @@ hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(launchPrefix .. "pavucontrol
 hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd("caelestia shell drawers toggle launcher"))
 hl.bind(mainMod .. " + SHIFT + D",  hl.dsp.exec_cmd("caelestia shell drawers toggle dashboard"))
 hl.bind(mainMod .. " + SHIFT + Escape", hl.dsp.exec_cmd("caelestia shell drawers toggle session"))
-hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+hl.bind(mainMod .. " + I",          hl.dsp.exec_cmd("caelestia shell nexus open"))
+hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd("caelestia shell lock lock"))
 
 ---------------------------
 ---- HARDWARE CONTROLS ----

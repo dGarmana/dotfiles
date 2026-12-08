@@ -13,8 +13,31 @@ hl.config({
 
 -- Touchpad gestures, macOS-style, fitted to the scrolling layout and Caelestia
 -- (the CachyOS 3-finger-down "close window" default is gone: too easy to trigger by accident)
+-- Drawer gestures: fire on release, only after ~80 px of travel and if not cancelled (swiping back aborts),
+-- and never while Caelestia's lock screen is up (the check runs in the shell, so Hyprland never blocks on it).
+local MIN_TRAVEL = 80
+local function travel(e)  -- defensive: use whichever distance field this Hyprland version provides
+    if type(e) ~= "table" then return nil end
+    if type(e.distance) == "number" then return math.abs(e.distance) end
+    local d = e.delta
+    if type(d) == "number" then return math.abs(d) end
+    if type(d) == "table" then return math.abs(d.x or d[1] or 0) + math.abs(d.y or d[2] or 0) end
+    return nil
+end
 local function caelestia(drawer)
-    return function() hl.exec_cmd("caelestia shell drawers toggle " .. drawer) end
+    local moved, measured = 0, false
+    return {
+        start  = function() moved, measured = 0, false end,
+        update = function(e)
+            local t = travel(e)
+            if t then moved, measured = moved + t, true end
+        end,
+        finish = function(e)
+            if type(e) == "table" and e.cancelled then return end
+            if measured and moved < MIN_TRAVEL then return end
+            hl.exec_cmd("sh -c '[ \"$(caelestia shell lock isLocked)\" = true ] || caelestia shell drawers toggle " .. drawer .. "'")
+        end,
+    }
 end
 -- 3 fingers: move around. Sideways drags the scrolling-layout columns under your fingers;
 -- up/down switches workspace (matches the vertical workspace animation and Caelestia's vertical workspace list).
@@ -25,8 +48,9 @@ hl.gesture({ fingers = 4, direction = "up",    action = caelestia("dashboard") }
 hl.gesture({ fingers = 4, direction = "down",  action = caelestia("launcher") })
 hl.gesture({ fingers = 4, direction = "right", action = "fullscreen" })
 hl.gesture({ fingers = 4, direction = "left",  action = "float" })
--- 3-finger pinch out/in: zoom the whole screen around the cursor (macOS accessibility zoom). 2-finger pinch stays with apps.
-hl.gesture({ fingers = 3, direction = "pinch", action = "cursorZoom", zoom_level = 2 })
+-- 3-finger pinch: zoom the whole screen around the cursor, following the fingers (out = in, in = back out; macOS accessibility zoom).
+-- 2-finger pinch stays with apps.
+hl.gesture({ fingers = 3, direction = "pinch", action = "cursorZoom", mode = "live" })
 
 hl.config({
     gestures = {

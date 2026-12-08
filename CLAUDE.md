@@ -205,6 +205,7 @@ Features in the diffs:
   is gone; resident/transient never count; restored ones after a restart are read. 9+ cap, red if critical, focused monitor only, hidden
   while the sidebar is open or the screen is shared; muted bell always shown during DND.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.
+- **Active window unread suffix** (`active-window-unread-suffix.patch`): bar active window in compact mode drops trailing ` – (N)` unread counts (e.g. Telegram) before picking the last segment.
 Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
 caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).
 `pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate.

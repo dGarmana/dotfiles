@@ -176,5 +176,6 @@ The whole shell is **copied** from `/etc/xdg/quickshell/caelestia` to `~/.config
 updates no longer reach it. Only the edited files are tracked (force-added): `modules/dashboard/media/Details.qml` (audio-format chips:
 rate, float→int, channels, "✓ Native rate"/"⚠ resampled", latency; tighter margins so the fixed-height panel fits) and `scripts/audioinfo.py`
 (reads pw-dump + ffprobe for local files). After a caelestia-shell update: re-copy from /etc/xdg, then `git checkout` those two files.
+Battery wattage (UPower `changeRate`) also added: `modules/bar/popouts/Battery.qml` ("Power draw: X W" / "Charging at: +X W") and `modules/dashboard/performance/BatteryTank.qml` (under time left). Re-checkout these too after a re-copy.
 Browsers don't expose bitrate over MPRIS, so kb/s only shows for local files.
 `pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate instead of resampling to 48 kHz.

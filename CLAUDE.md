@@ -71,6 +71,14 @@ Login screen (SDDM): `caelestia-sddm-locklike-git` theme, `/etc/sddm.conf.d/cael
 `/usr/share/sddm/themes/caelestia/scripts/sync.sh`, run automatically by the `postHook`s in `caelestia/cli.json` (`sudo -n ... --posthook`),
 allowed by `/etc/sudoers.d/caelestia-sddm-sync` (only that script with exactly `--posthook`). Manual: `sudo .../sync.sh`.
 Colour + options template: `caelestia/templates/sddm-theme.conf` (edit THIS, not the root-owned theme.conf; `enableWelcomeMessage=false` = straight to the password box). Changes reach SDDM on the next colour change, or run `caelestia wallpaper -f "$(caelestia shell wallpaper get)"`. Preview without logging out: see the theme's INSTALLATION.md (`sddm-greeter-qt6 --test-mode`).
+Login screen extras (`caelestia/sddm-extras/`, installed by its `install.sh` as root; no sudoers): top-left card = weather + icon + US AQI
+instead of "Good afternoon" (`/usr/local/bin/sddm-weather`, `sddm-weather.timer`: boot+20 s, then every 30 min; ip-api.com location like
+Caelestia, Open-Meteo weather/air quality; keeps the last good `config/welcome.json` when offline, card shows "as of HH:MM"); our
+`WelcomeText.qml` replaces the theme's and is re-installed by the weather script if a theme update restores the original.
+Top-right card = fastfetch (kernel/CPU/GPU/RAM/disk/pkgs/last `-Syu`) instead of a random quote (`sddm-fastfetch.service` at boot writes
+`config/quotes.json`; OS/host left out, the theme's caelestiafetch card shows them; serial number never shown). Quote box is Qt StyledText
+(no tables/CSS) and forced italic. Edit the files here, then re-run `install.sh`. Preview: copy the theme to a temp dir and run
+`QML_XHR_ALLOW_FILE_READ=1 QT_QPA_PLATFORM=xcb sddm-greeter-qt6 --test-mode --theme <dir>`.
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

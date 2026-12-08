@@ -51,6 +51,7 @@ Installed **only the shell** (`caelestia-shell` + `caelestia-cli`), never the Ca
 The AUR `caelestia-shell` PKGBUILD was patched to depend on stable `quickshell` instead of `quickshell-git`, because iNiR needs stable quickshell.
 On a Caelestia update, re-apply that patch (`paru -G caelestia-shell`, sed `quickshell-git`→`quickshell`, `paru -Bi .`) or paru will try to swap quickshell.
 Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its systemd unit, because iNiR is the agent in niri).
+  It is a hyprtoolkit app (not Qt): its fonts come from `hypr/hyprtoolkit.conf` (`font_family = Noto Sans, JetBrainsMono Nerd Font Mono`, so the Nerd Font password-eye glyph isn't borrowed from wide FantasqueSansM and cut off).
 Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Caelestia on every colour change, untracked, its `terminal=foot` is unused) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 **One locker only: Caelestia's lock screen** (chosen 2026-12-08 for its look). Idle is handled by Caelestia too, in `general.idle` of
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,

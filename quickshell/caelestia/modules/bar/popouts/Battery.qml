@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -70,13 +71,12 @@ Column {
 
         Process {
             running: true
-            command: ["sh", "-c", "b=$(ls -d /sys/class/power_supply/BAT* | head -1); echo $(cat $b/energy_full $b/energy_full_design $b/cycle_count 2>/dev/null)"]
+            command: ["sh", Quickshell.env("HOME") + "/.config/battery-limit/health.sh"]
             stdout: StdioCollector {
                 onStreamFinished: {
-                    const [full, design, cycles] = text.trim().split(" ").map(Number);
-                    if (!full || !design) return;
-                    const pct = Math.round(full / design * 100);
-                    healthText.info = `Health: ${pct}%  (${(full / 1e6).toFixed(1)} / ${(design / 1e6).toFixed(1)} Wh)` + (cycles ? `  ·  ${cycles} cycles` : "");
+                    const [pct, cycles] = text.trim().split(" ");
+                    if (pct && pct !== "?")
+                        healthText.info = `Health: ${pct}%` + (+cycles ? ` · ${cycles} cycles` : "");
                 }
             }
         }

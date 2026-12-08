@@ -1,5 +1,7 @@
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
+import Quickshell.Io
 import Quickshell.Services.UPower
 import Caelestia.Config
 import Caelestia.I18n
@@ -19,6 +21,21 @@ StyledClippingRect {
     implicitWidth: Config.dashboard.performance.showCpu || (Config.dashboard.performance.showGpu && Gpu.type !== GpuType.None) || Config.dashboard.performance.showStorage || Config.dashboard.performance.showMemory ? Tokens.sizes.dashboard.perfBattWidth : Tokens.sizes.dashboard.perfBattWidthSingle
     implicitHeight: Tokens.sizes.dashboard.perfBattHeight
 
+    // Battery wear from sysfs, shown under the "Battery" title
+    property string healthStr: ""
+
+    Process {
+        running: true
+        command: ["sh", Quickshell.env("HOME") + "/.config/battery-limit/health.sh"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [pct, cycles] = text.trim().split(" ");
+                if (pct && pct !== "?")
+                    root.healthStr = `${pct}% health` + (+cycles ? ` · ${cycles} cyc` : "");
+            }
+        }
+    }
+
     Behavior on animPerc {
         Anim {}
     }
@@ -30,6 +47,7 @@ StyledClippingRect {
         anchors.margins: Tokens.padding.medium
 
         accentColour: Colours.palette.m3primary
+        health: root.healthStr
         textColour: Colours.palette.m3onSurface
         subTextColour: Colours.palette.m3onSurfaceVariant
     }
@@ -52,6 +70,7 @@ StyledClippingRect {
             height: layout.height
 
             accentColour: Colours.palette.m3primaryContainer
+            health: root.healthStr
             textColour: Colours.palette.m3onSecondary
             subTextColour: Colours.palette.m3secondaryContainer
         }
@@ -61,6 +80,7 @@ StyledClippingRect {
         id: contents
 
         required property color accentColour
+        required property string health
         required property color textColour
         required property color subTextColour
         readonly property bool charging: [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(UPower.displayDevice.state)
@@ -79,6 +99,15 @@ StyledClippingRect {
             text: Tr.tr("Battery")
             color: contents.textColour
             font: Tokens.font.body.medium
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            visible: contents.health !== ""
+            text: contents.health
+            color: contents.subTextColour
+            font: Tokens.font.label.small
+            elide: Text.ElideRight
         }
 
         Item {

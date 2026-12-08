@@ -98,7 +98,7 @@ AI usage panel `hypr/scripts/ai-usage.py` (needs `python-rich`: run `sudo pacman
 pinned tokscale 4.25.0 in `~/.local/share/tokscale` (`npm i --prefix ~/.local/share/tokscale --save-exact tokscale@<ver>`, only after reviewing a release) JSON (`usage` = real Claude/Antigravity plan limits via their local logins; never run `tokscale login/submit`).
 **App colours (Qt/KDE/GTK)** follow Caelestia in Hyprland: `hypr/scripts/app-theme.sh` converts Caelestia's scheme.json into iNiR's colors.json
 (temp `XDG_STATE_HOME`) and runs iNiR's own writer `quickshell/inir/scripts/colors/apply-gtk-theme.sh` (kdeglobals, `color-schemes/Darkly.colors`,
-`iNiR-qtct.conf` for qt6ct, GTK css). Runs at Hyprland start and in Caelestia's theme postHook; niri's `90-user-extra.kdl` runs iNiR's writer at login
+`iNiR-qtct.conf` for qt6ct, GTK css). Runs at Hyprland start and (backgrounded) in Caelestia's theme postHook, under iNiR's real lock; Caelestia's own GTK writer is off (`theme.enableGtk: false` in `caelestia/cli.json`) so `gtk.css` has one writer; niri's `90-user-extra.kdl` runs iNiR's writer at login
 to put iNiR's colours back. Dolphin needs `[UiSettings] ColorScheme=Darkly` in `dolphinrc` (untracked; it was `BreezeDark`, which ignores both shells;
 empty falls back to a light scheme). Qt apps pick up new colours on restart.
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).

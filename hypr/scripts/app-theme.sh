@@ -10,6 +10,13 @@ inir_writer="$HOME/.config/quickshell/inir/scripts/colors/apply-gtk-theme.sh"
 scheme="$HOME/.local/state/caelestia/scheme.json"
 [ -x "$inir_writer" ] && [ -f "$scheme" ] || { echo "app-theme: missing $inir_writer or $scheme" >&2; exit 0; }
 
+# Share iNiR's real lock (the temp XDG_STATE_HOME below would give the writer a private one), so this never
+# overlaps iNiR's own runs or another app-theme.sh while kdeglobals/Darkly.colors are being rewritten.
+lockdir="$HOME/.local/state/quickshell/user/generated"
+mkdir -p "$lockdir"
+exec 8>"$lockdir/app-theme.lock"
+flock -w 30 8 || { echo "app-theme: lock busy, skipping" >&2; exit 0; }
+
 tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/app-theme.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 gen="$tmp/quickshell/user/generated"

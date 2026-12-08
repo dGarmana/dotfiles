@@ -37,3 +37,18 @@ hl.config({
         force_zero_scaling = true
     },
 })
+
+-- "grid" layout: every window on the workspace gets an equal cell (2 → side by side, 4 → 2x2, 6 → 3x2...).
+-- Used on workspace 10 (rice showcase lands there, see hypr/scripts/rice-showcase.sh); other workspaces keep scrolling.
+hl.layout.register("grid", {
+    recalculate = function(ctx)
+        local n = #ctx.targets
+        if n == 0 then return end
+        local cols = math.ceil(math.sqrt(n))
+        local rows = math.ceil(n / cols)
+        for i, t in ipairs(ctx.targets) do
+            t:place(ctx:grid_cell(i, cols, rows))
+        end
+    end,
+})
+hl.workspace_rule({ workspace = "10", layout = "lua:grid" })

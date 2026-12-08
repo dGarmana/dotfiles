@@ -91,6 +91,11 @@ Top-right card = fastfetch (kernel/CPU/GPU/RAM/disk/pkgs/last `-Syu`) instead of
 Window borders/shadow follow Caelestia's colours: template `caelestia/templates/hypr-colors.lua` → `~/.local/state/caelestia/theme/hypr-colors.lua`,
 loaded by `hypr/config/colors.lua` (falls back to Cachy colours if missing); `caelestia/cli.json` postHooks run `hyprctl reload` after each colour change.
 Animations (`hypr/config/animations.lua`) use Material 3 curves like Caelestia; layers only fade (Caelestia animates its own panels).
+**Login showcase** (Hyprland): `hypr/scripts/rice-showcase.sh` (autostart) opens fastfetch / btop / AI usage / cmatrix on **workspace 10**,
+which uses a custom Lua `grid` layout (`hl.layout.register` in `hypr/config/misc.lua`; workspace rule needs the name `lua:grid`); other workspaces scroll.
+btop there runs with a temp copy of btop.conf using Caelestia's `caelestia.theme` (btop.conf itself stays on iNiR's ii-auto for niri).
+AI usage panel `hypr/scripts/ai-usage.py` (needs `python-rich`: run `sudo pacman -D --asexplicit python-rich && pkglist/update.sh` so a restore keeps it; btop-styled, reads the btop theme; Antigravity in Google blues): data from
+pinned tokscale 4.25.0 in `~/.local/share/tokscale` (`npm i --prefix ~/.local/share/tokscale --save-exact tokscale@<ver>`, only after reviewing a release) JSON (`usage` = real Claude/Antigravity plan limits via their local logins; never run `tokscale login/submit`).
 Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's

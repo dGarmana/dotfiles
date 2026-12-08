@@ -20,6 +20,7 @@ Diff patches (diffs/*.patch, unified diffs against the stock files, applied with
   audio-app-mixer            bar volume popup: per-app sliders
   osd-app-sliders            volume OSD: Android-style "more" button with per-app sliders
   notifs-auto-dnd            hide notification popups while screen sharing
+  active-window-unread-suffix  bar active window: drop trailing " – (N)" unread counts in compact mode
 Diffs are read from ./diffs next to this script if present (repo checkout), else /usr/local/share/caelestia-shell-patches/diffs.
 They apply with no fuzz (-F0), so changed upstream context FAILS instead of landing in the wrong place.
 A diff is either fully applied ("already") or applies to the stock file ("OK"); an OLDER version of a diff is neither,

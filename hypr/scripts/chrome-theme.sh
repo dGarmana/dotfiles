@@ -1,7 +1,6 @@
 #!/bin/sh
-# Hyprland only: give Chrome Lucid's surface colour instead of iNiR's.
-# Chrome builds its theme from one colour, the BrowserThemeColor policy, and repaints
-# ~5 s after the policy file changes. iNiR writes the same file under niri (40-chrome.sh).
+# Give Chrome Lucid's surface colour via the BrowserThemeColor policy.
+# Chrome repaints ~5 s after the policy file changes.
 # Usage: chrome-theme.sh          -> apply once, then re-apply whenever Lucid's palette changes
 #        chrome-theme.sh --once   -> apply once and exit
 SCHEME="$HOME/.cache/lucid/colours.json"

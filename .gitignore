@@ -10,6 +10,7 @@
 !/fuzzel/
 !/pkglist/
 !/CLAUDE.md
+!/README.md
 !/docs/
 # never track backups
 *.bak

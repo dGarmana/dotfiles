@@ -8,7 +8,7 @@ return {
     workspaces = {
         special = { enabled = true, apps = {} },
         music = { enabled = true, apps = {
-            { name = "Spotify", cmd = "exec 'spotify'", class = { "spotify" }, title = { "Spotify", "Spotify Free", "Spotify Premium" } },
+            { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "crx_cinhimbnkkaeohfgghhklpknlkffjgod", "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-default" } },
         } },
         comms = { enabled = true, apps = {
             { name = "Telegram", cmd = "exec 'Telegram'", class = { "org.telegram.desktop" } },

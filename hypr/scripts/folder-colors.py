@@ -19,6 +19,7 @@ USER = os.path.expanduser("~/.local/share/icons")
 THEMES = ("Papirus", "Papirus-Dark")
 SCHEME = os.path.expanduser("~/.local/state/caelestia/scheme.json")
 STAMP = ".caelestia-folders"   # marks dirs we own, so --remove / rebuilds never touch anything else
+VERSION = "1"                  # bump when the output changes, so existing overrides get rebuilt
 
 
 def mix(hex_, other, t):
@@ -54,6 +55,8 @@ def main():
         "1d344f": mix(primary, "000000", 0.70),
     }
     pat = re.compile("#(" + "|".join(swap) + ")", re.I)
+    stamp = f"{primary} v{VERSION}\n"
+    rebuilt = False
 
     for theme in THEMES:
         src_root, dst_root = os.path.join(SYS, theme), os.path.join(USER, theme)
@@ -62,11 +65,17 @@ def main():
         if os.path.exists(dst_root) and not owned(dst_root):
             print(f"folder-colors: {dst_root} exists and isn't ours, skipping", file=sys.stderr)
             continue
+        try:   # same colour already built: nothing to do (runs at every login and colour change)
+            if open(os.path.join(dst_root, STAMP)).read() == stamp:
+                continue
+        except OSError:
+            pass
+        rebuilt = True
         tmp = dst_root + ".new"
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(tmp)
         shutil.copy(os.path.join(src_root, "index.theme"), tmp)
-        open(os.path.join(tmp, STAMP), "w").write(primary + "\n")
+        open(os.path.join(tmp, STAMP), "w").write(stamp)
         for size in sorted(os.listdir(src_root)):
             places = os.path.join(src_root, size, "places")
             if not os.path.isdir(places):
@@ -87,8 +96,15 @@ def main():
                     done[target] = True
                 if name != target:
                     os.symlink(target, os.path.join(out, name))
-        shutil.rmtree(dst_root, ignore_errors=True)
+        # swap without a gap: old aside, new in, then delete the old one (apps never see the dir missing)
+        old = dst_root + ".old"
+        shutil.rmtree(old, ignore_errors=True)
+        if os.path.exists(dst_root):
+            os.rename(dst_root, old)
         os.rename(tmp, dst_root)
+        shutil.rmtree(old, ignore_errors=True)
+    if not rebuilt:
+        return 0
     # KDE apps (Dolphin) keep rendered icons in this cache; drop it so they pick up the new colour on restart
     try:
         os.unlink(os.path.expanduser("~/.cache/icon-cache.kcache"))

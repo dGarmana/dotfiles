@@ -17,6 +17,8 @@ ask() { [ $DRY = 1 ] && return 0; printf '%s [y/N] ' "$1"; read -r a; [ "$a" = y
 here=$(cd "$(dirname "$0")" && pwd)
 CFG="$HOME/.config"
 LUCID_VER="1.21.2"
+# sha256 of Sn3akyy1/lucid v1.21.2 tarball (1.3 GB: the repo vendors a wallpaper pack)
+LUCID_SHA256="ac3a139f8f0dc1c34709a10918a56c76d861407c34de955d913923930a150802"
 LUCID_SRC="$HOME/.local/src/lucid"
 
 # ── 1. put the repo at ~/.config ─────────────────────────────────────────────
@@ -49,6 +51,10 @@ if [ ! -x "$LUCID_SRC/install.sh" ]; then
     tmp=$(mktemp -d)
     run mkdir -p "$HOME/.local/src"
     run curl -fsSL "https://github.com/Sn3akyy1/lucid/archive/refs/tags/v${LUCID_VER}.tar.gz" -o "$tmp/lucid.tar.gz"
+    if [ $DRY = 0 ] && ! echo "$LUCID_SHA256  $tmp/lucid.tar.gz" | sha256sum --check --status -; then
+        echo "!! Lucid tarball checksum mismatch (expected $LUCID_SHA256)" >&2
+        exit 1
+    fi
     run tar -xzf "$tmp/lucid.tar.gz" -C "$tmp"
     run mv "$tmp/lucid-${LUCID_VER}" "$LUCID_SRC"
     rm -rf "$tmp"

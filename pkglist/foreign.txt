@@ -15,7 +15,10 @@ gowall-bin
 inir-deps
 linux-enable-ir-emitter-beta
 otf-space-grotesk
+python-pywal
 qt6-avif-image-plugin
+spicetify-cli
+spotify
 stably-orca-bin
 t3code-bin
 ttf-gabarito-git

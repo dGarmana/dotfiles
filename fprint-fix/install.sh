@@ -1,5 +1,12 @@
 #!/bin/sh
+# Run once with sudo: stops fprintd around sleep, USB-resets the Elan MOC sensor on
+# resume, keeps it out of USB runtime autosuspend, and adds a recover unit.
 set -eu
+[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+user=${SUDO_USER:-}
+case "$user" in
+    ''|*[!A-Za-z0-9._-]*) echo "run it as: sudo sh fprint-fix/install.sh (from your desktop user)" >&2; exit 1 ;;
+esac
 
 # 1. /usr/local/bin/fprint-reset
 cat <<'EOF' > /usr/local/bin/fprint-reset
@@ -89,8 +96,7 @@ ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="04f3", ATTR{idProduct}=
 EOF
 
 # 5. /etc/systemd/system/fprintd-recover.service (on-demand USB reset + fprintd restart)
-# Started by the iNiR lock screen when fingerprint PAM fails instantly several times in a row:
-# the Elan MOC driver can trip `fpi_ssm_mark_failed` on open and leave the sensor "already claimed".
+# Available if the Elan MOC driver trips `fpi_ssm_mark_failed` on open and leaves the sensor "already claimed".
 # Skipped while fprintd is runtime-masked (the suspend/resume window handled by the units above).
 cat <<'EOF' > /etc/systemd/system/fprintd-recover.service
 [Unit]
@@ -103,12 +109,13 @@ ExecStart=/usr/local/bin/fprint-reset reset
 EOF
 
 # 6. /etc/polkit-1/rules.d/50-fprintd-recover.rules (let the desktop user start only that unit)
-cat <<'EOF' > /etc/polkit-1/rules.d/50-fprintd-recover.rules
+install -d -m 0755 /etc/polkit-1/rules.d
+sed "s/@USER@/$user/g" > /etc/polkit-1/rules.d/50-fprintd-recover.rules <<'EOF'
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.systemd1.manage-units" &&
         action.lookup("unit") == "fprintd-recover.service" &&
         action.lookup("verb") == "start" &&
-        subject.user == "coupdefri" && subject.local && subject.active) {
+        subject.user == "@USER@" && subject.local && subject.active) {
         return polkit.Result.YES;
     }
 });

@@ -108,6 +108,10 @@ gst-plugins-good
 gst-plugins-ugly
 gum
 gutenprint
+gvfs-dnssd
+gvfs-nfs
+gvfs-smb
+gvfs-wsdd
 hdparm
 hwdetect
 hwinfo
@@ -117,7 +121,9 @@ hyprlock
 hyprpaper
 hyprpicker
 hyprpolkitagent
+hyprsunset
 inetutils
+inotify-tools
 iwd
 jdk17-openjdk
 jfsutils
@@ -150,6 +156,7 @@ lynis
 mako
 man-db
 man-pages
+matugen
 mdadm
 meld
 mesa-utils
@@ -200,10 +207,14 @@ pnpm
 poppler-glib
 postgresql
 power-profiles-daemon
+proton-vpn-gtk-app
 pv
 python
+python-dateutil
 python-defusedxml
+python-fonttools
 python-gobject
+python-numpy
 python-packaging
 python-pip
 python-pypresence
@@ -230,6 +241,7 @@ smartmontools
 snapper
 sof-firmware
 songrec
+sshfs
 starship
 steam
 stow
@@ -286,6 +298,7 @@ wlsunset
 wpa_supplicant
 wtype
 xdg-desktop-portal-gnome
+xdg-terminal-exec
 xdg-user-dirs
 xf86-video-amdgpu
 xfsprogs
@@ -296,3 +309,4 @@ yazi
 ydotool
 yt-dlp
 yt-dlp-ejs
+zen-browser-bin

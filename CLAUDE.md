@@ -41,6 +41,8 @@ This repo is my `~/.config`. I use it for three things:
 - Shortcuts differ between sessions (e.g. lock is `Super+L` in Hyprland but `Super+Alt+L` in niri, where `Super+L` = focus right).
   Neither session has duplicate binds (checked 2026-11-10; niri `Mod` == `Super`).
 - Layout: `scrolling` (set in `hypr/config/misc.lua`). Monitor scale is fixed to 1.
+- Workspace keys: **Super+1..9/0 = workspace 1..10** (0 = Showcase), Super+Shift+N = move window there; Super+Alt+1/2/3 = focus
+  monitor (`MONITOR1 = "eDP-1"` in variables.lua; 2/3 empty until an external screen is set). Super+V (cliphist) copies only when something was picked (Esc used to wipe the clipboard).
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 
 ## Desktop stack

@@ -7,7 +7,7 @@ EDITOR       = "gnome-text-editor --new-window"
 CALCULATOR   = "gnome-calculator"
 
 -- Monitors
-MONITOR1 = ""
+MONITOR1 = "eDP-1" -- laptop panel (hyprctl monitors); MONITOR2/3 stay empty until an external screen is used
 MONITOR2 = ""
 MONITOR3 = ""
 PRIMARY_MONITOR = MONITOR1

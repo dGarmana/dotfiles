@@ -8,6 +8,12 @@ My `~/.config` on CachyOS (Arch-based), on an HP EliteBook 845 G10 laptop at 192
 Colours follow the wallpaper everywhere: Caelestia's Material You scheme is pushed to Hyprland borders, the terminals,
 the Starship prompt, btop, Qt/KDE/GTK apps, Chrome and the SDDM login screen.
 
+![Desktop: Caelestia bar and wallpaper](docs/screenshots/desktop.webp)
+
+| Login showcase (workspace 10) | Caelestia dashboard |
+|---|---|
+| ![fastfetch, btop, AI usage panel and cmatrix in a 2x2 grid](docs/screenshots/showcase.webp) | ![Dashboard with weather, calendar, resources and media](docs/screenshots/dashboard.webp) |
+
 ## Hyprland highlights
 
 | | |

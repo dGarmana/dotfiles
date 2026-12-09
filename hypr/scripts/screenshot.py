@@ -52,7 +52,7 @@ def main() -> int:
         with open(path, "rb") as f:
             return subprocess.run(["wl-copy", "--type", "image/png"], stdin=f).returncode == 0
 
-    title = "Screenshot copied" if copy_image() else "Screenshot saved · clipboard copy failed"
+    title = "Screenshot copied" if copy_image() else "Screenshot saved, not copied"
 
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
@@ -65,10 +65,12 @@ def main() -> int:
             GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, -1, None,
         ).unpack()[0]
 
-    actions = ["copy-image", "Copy image", "copy-text", "Copy text", "annotate", "Annotate"]
+    # Short labels: Caelestia's sidebar puts ✕ + these + its own copy button in one row, and longer ones push
+    # the last action off the edge.
+    actions = ["copy-image", "Image", "copy-text", "Text", "annotate", "Edit"]
     hints = {"image-path": GLib.Variant("s", "file://" + path)}
     try:
-        nid = notify(title, os.path.basename(path), actions, hints)
+        nid = notify(title, "Saved in Screenshots", actions, hints)   # short: a long file name gets cut off
     except GLib.Error:  # no notification daemon (e.g. Caelestia restarting): the file is saved and copied already
         return 0
 

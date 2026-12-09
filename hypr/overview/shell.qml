@@ -55,8 +55,10 @@ ShellRoot {
         const cur = Hyprland.focusedWorkspace?.id
         if (cur > 0) ids.add(cur)
         // one empty workspace after the last, like GNOME / macOS "+"
-        const max = ids.size ? Math.max(...ids) : 0
-        ids.add(max + 1)
+        // "+" = the first id after this monitor's last that no other monitor is using
+        let next = (ids.size ? Math.max(...ids) : 0) + 1
+        while (Hyprland.workspaces.values.some(w => w.id === next)) next++
+        ids.add(next)
         return [...ids].sort((a, b) => a - b)
     }
     function windowsOn(wsId) {
@@ -101,7 +103,7 @@ ShellRoot {
         const t = selWindow
         t ? focusWindow(t) : goWorkspace(selected)
     }
-    function close() { open = false; holding = false }
+    function close() { open = false; holding = false; fresh.stop(); queued = 0; commitQueued = false }
     // The HyprlandFocusGrab blocks focus changes while active, so close first and dispatch a moment later.
     property string pending: ""
     Timer { id: later; interval: 60; onTriggered: { Hyprland.dispatch(root.pending); root.pending = "" } }
@@ -126,7 +128,7 @@ ShellRoot {
     GlobalShortcut { appid: "overview"; name: "down";   onPressed: root.move(root.gridCols, false) }
     GlobalShortcut { appid: "overview"; name: "commit"; onPressed: root.commit() }
     GlobalShortcut { appid: "overview"; name: "close";  onPressed: root.close() }
-    GlobalShortcut { appid: "overview"; name: "release"; onPressed: if (root.open && root.holding) root.commit() }
+    GlobalShortcut { appid: "overview"; name: "release"; onReleased: if (root.open && root.holding) root.commit() }
     GlobalShortcut { appid: "overview"; name: "toggle"; onPressed: root.open ? root.close() : (root.holding = false, root.show()) }
 
     IpcHandler {
@@ -155,7 +157,7 @@ ShellRoot {
 
             HyprlandFocusGrab {   // all keyboard + pointer input to the overview; a click outside clears it
                 windows: [win]
-                active: root.open
+                active: root.open && win.visible
                 onCleared: root.close()
             }
 

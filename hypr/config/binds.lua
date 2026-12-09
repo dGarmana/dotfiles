@@ -130,13 +130,16 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'grim - | swappy -f -'"))
 -- global shortcuts go straight to the running overview (no process start), so a quick Super tap isn't missed
 hl.bind(mainMod .. " + Tab",         hl.dsp.global("overview:next"))
 hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.global("overview:prev"))
+-- Releasing Super ends a Super+Tab cycle (the overlay ignores it when opened by toggle/gesture). Bound in the default map
+-- with submap_universal: release binds match the submap active at PRESS time, which is before the overview submap exists.
+-- transparent so Super+Tab doesn't shadow it; a release bind fires the global's "released" event.
+for _, k in ipairs({ "Super_L", "Super_R" }) do
+    hl.bind(mainMod .. " + " .. k, hl.dsp.global("overview:release"), { release = true, transparent = true, submap_universal = true })
+end
 -- While the overview is open it switches Hyprland to this submap: only these keys do anything, so normal
 -- shortcuts (Super+arrows moving windows…) can't act behind it. Super release / clicks go to the overlay itself.
 -- Escape resets the submap HERE as well, so even a crashed overview can't leave the keyboard stuck.
 hl.define_submap("overview", function()
-    -- Releasing Super ends a Super+Tab cycle (the overlay ignores it when opened by toggle/gesture).
-    hl.bind(mainMod .. " + Super_L", hl.dsp.global("overview:release"), { release = true })
-    hl.bind(mainMod .. " + Super_R", hl.dsp.global("overview:release"), { release = true })
     for _, m in ipairs({ "", mainMod .. " + " }) do
         hl.bind(m .. "Tab",         hl.dsp.global("overview:next"))
         hl.bind(m .. "SHIFT + Tab", hl.dsp.global("overview:prev"))

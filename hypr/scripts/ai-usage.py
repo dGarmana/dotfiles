@@ -69,12 +69,12 @@ def box(t, n, title, colour, lines, width, extra=""):
     return Group(*out)
 
 
-def meter(t, name, pct, width):
-    """■■■■■■■■ btop meter: filled cells coloured by position, empty cells in meter_bg."""
+def meter(t, name, pct, width, solid=None):
+    """■■■■■■■■ btop meter: filled cells coloured by position (or one solid colour), empty cells in meter_bg."""
     fill = round(width * max(0, min(100, pct)) / 100)
     m = Text()
     for i in range(width):
-        m.append("■", style=grad(t, name, i / max(1, width - 1)) if i < fill else t["meter_bg"])
+        m.append("■", style=(solid or grad(t, name, i / max(1, width - 1))) if i < fill else t["meter_bg"])
     return m
 
 
@@ -126,19 +126,30 @@ def human(n):
     return str(int(n))
 
 
+def mix(a, b, f):
+    return "#%02x%02x%02x" % tuple(round(x + (y - x) * f) for x, y in zip(_rgb(a), _rgb(b)))
+
+
+def plan_name(plan):
+    """tokscale reports Claude's plan as e.g. "Pro ai"; show "Pro plan"."""
+    plan = (plan or "").removesuffix(" ai").strip()
+    return f"{plan} plan" if plan else ""
+
+
 # ── layout ───────────────────────────────────────────────────────────────────
 def limits_lines(t, provider, name, width):
     lines = []
     if not provider:
         return [Text("fetching…", style=t["inactive_fg"])]
-    mw = max(8, width - 17)
+    mw = max(8, width - 22)
+    dim = mix(t["inactive_fg"], t["main_fg"], 0.35)  # reset line: one shade above inactive_fg
     for m in provider.get("metrics", []):
         used = m.get("used_percent") or 0
         label = Text(f"{m.get('label', '').capitalize():<8}", style=t["main_fg"])
-        pct = Text(f"{used:>4.0f}%", style=f"bold {grad(t, name, used / 100)}")
+        # the fill is usage, so the number beside it says "used"; no second "% left" number to confuse it
+        pct = Text(f"{used:>4.0f}%", style=f"bold {grad(t, name, used / 100)}") + Text(" used", style=t["inactive_fg"])
         lines.append(label + meter(t, name, used, mw) + pct)
-        lines.append(Text(" " * 8) + Text(f"{100 - used:.0f}% left · resets in {until(m.get('resets_at', ''))}",
-                                          style=t["inactive_fg"]))
+        lines.append(Text(" " * 8) + Text(f"resets in {until(m.get('resets_at', ''))}", style=dim))
     return lines
 
 
@@ -150,7 +161,7 @@ def render(state, console):
     claude = next((p for p in usage if p.get("provider") == "Claude"), None)
     agys = [p for p in usage if p.get("provider") == "Antigravity"]  # one entry per model group (Gemini, Claude+GPT…)
 
-    b1 = box(t, 1, "claude", t["cpu_box"], limits_lines(t, claude, "cpu", w), w, (claude or {}).get("plan") or "")
+    b1 = box(t, 1, "claude", t["cpu_box"], limits_lines(t, claude, "cpu", w), w, plan_name((claude or {}).get("plan")))
     agy_lines = []
     for p in agys:
         label = (p.get("account") or {}).get("label", "")
@@ -164,7 +175,8 @@ def render(state, console):
     tokens = sum(today.get(k, 0) for k in ("totalInput", "totalOutput", "totalCacheRead", "totalCacheWrite"))
     stats = (Text("tokens ", style=t["inactive_fg"]) + Text(human(tokens), style=f"bold {t['hi_fg']}")
              + Text("   msgs ", style=t["inactive_fg"]) + Text(str(today.get("totalMessages", 0)), style=f"bold {t['graph_text']}")
-             + Text("   api≈ ", style=t["inactive_fg"]) + Text(f"${today.get('totalCost', 0):.2f}", style=f"bold {t['download_end']}"))
+             + Text("   ≈ ", style=t["inactive_fg"]) + Text(f"${today.get('totalCost', 0):.2f}", style=f"bold {t['download_end']}")
+             + Text(" at API prices", style=t["inactive_fg"]))
 
     per_hour = {e.get("hour"): e.get("output", 0) + e.get("input", 0) + e.get("cacheWrite", 0)
                 for e in (state["hourly"] or {}).get("entries", []) if isinstance(e, dict)}
@@ -178,11 +190,16 @@ def render(state, console):
 
     entries = sorted(today.get("entries", []), key=lambda e: -e.get("cost", 0))[:3]
     total_cost = sum(e.get("cost", 0) for e in entries) or 1
+    # one distinct hue per model row: Gemini in Google blue, others pink / amber / coral from the theme
+    hues = iter([t["proc_box"], t["cpu_start"], t["cpu_box"]])
     models = []
     for i, e in enumerate(entries):
         share = e.get("cost", 0) / total_cost * 100
-        models.append(Text(f"{str(e.get('model', '?')).replace('claude-', ''):<12}", style=grad(t, "process", i / 2))
-                      + meter(t, "process", share, max(6, w - 30))
+        name = str(e.get('model', '?')).replace('claude-', '')
+        name = name if len(name) <= 16 else name[:15] + "…"  # fixed column, so long names can't push "out" off the box
+        hue = t["google_mid"] if "gemini" in name else next(hues, t["hi_fg"])
+        models.append(Text(f"{name:<17}", style=hue)
+                      + meter(t, "process", share, max(6, w - 34), hue)
                       + Text(f" {human(e.get('output', 0)):>6} out", style=t["inactive_fg"]))
 
     b3 = box(t, 3, "today", t["net_box"], [stats, Text("")] + graph + [axis, Text("")] + models, w,

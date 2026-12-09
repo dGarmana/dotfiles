@@ -44,6 +44,9 @@ ShellRoot {
     // The overview opens on the focused monitor only and lists that monitor's workspaces, so thumbnails
     // are always positioned against the monitor they belong to.
     property string monitor: ""
+    // Pinned workspaces (COSMIC-style): always shown, even when empty, with a label. Keep them persistent in Hyprland
+    // (workspace rule in config/misc.lua) so the id stays reserved.
+    readonly property var pins: ({ 10: "Showcase" })
     function monitorOf(wsId) { return Hyprland.workspaces.values.find(w => w.id === wsId)?.monitor?.name ?? "" }
     function workspaceIds() {
         const ids = new Set()
@@ -54,12 +57,16 @@ ShellRoot {
         }
         const cur = Hyprland.focusedWorkspace?.id
         if (cur > 0) ids.add(cur)
-        // one empty workspace after the last, like GNOME / macOS "+"
-        // "+" = the first id after this monitor's last that no other monitor is using
-        let next = (ids.size ? Math.max(...ids) : 0) + 1
-        while (Hyprland.workspaces.values.some(w => w.id === next)) next++
-        ids.add(next)
-        return [...ids].sort((a, b) => a - b)
+        // "+" (like GNOME / macOS): the first id after the occupied/current ones that is free to use. Pinned ids
+        // don't count, so the Showcase 10 (empty or not) doesn't push it to 11. Skipped: pinned ids, ids with windows, and ids
+        // living on another monitor (empty persistent ones here, like 2 and 3, are fine to reuse).
+        const taken = id => pins[id] !== undefined || windowsOn(id).length > 0
+                            || (monitorOf(id) !== "" && monitorOf(id) !== monitor)
+        const unpinned = [...ids].filter(id => pins[id] === undefined)   // pins never set where "+" starts
+        let next = (unpinned.length ? Math.max(...unpinned) : 0) + 1
+        while (taken(next)) next++
+        for (const id in pins) if (monitorOf(+id) === monitor || monitorOf(+id) === "") ids.add(+id)
+        return [...[...ids].sort((a, b) => a - b), next]   // "+" always last
     }
     function windowsOn(wsId) {
         return Hyprland.toplevels.values.filter(t => t.lastIpcObject?.workspace?.id === wsId && t.lastIpcObject?.mapped !== false)
@@ -224,8 +231,8 @@ ShellRoot {
                         elide: Text.ElideRight
                         textFormat: Text.PlainText   // titles come from web pages: never render markup
                         text: root.selWindow ? `${root.selWindow.title || root.selWindow.lastIpcObject?.class || "window"}   ·   workspace ${root.selected}`
-                            : root.windowsOn(root.selected).length === 0 && Hyprland.focusedWorkspace?.id !== root.selected ? "New workspace"
-                            : `Workspace ${root.selected}  ·  ${root.windowsOn(root.selected).length || "empty"}${root.windowsOn(root.selected).length ? " window" + (root.windowsOn(root.selected).length > 1 ? "s" : "") : ""}`
+                            : root.windowsOn(root.selected).length === 0 && Hyprland.focusedWorkspace?.id !== root.selected && root.pins[root.selected] === undefined ? "New workspace"
+                            : `${root.pins[root.selected] ?? "Workspace " + root.selected}  ·  ${root.windowsOn(root.selected).length || "empty"}${root.windowsOn(root.selected).length ? " window" + (root.windowsOn(root.selected).length > 1 ? "s" : "") : ""}`
                         font { pixelSize: 15; family: "Google Sans Flex" }
                         color: root.col("onSurface", "#f9e0d9")
                     }
@@ -245,7 +252,8 @@ ShellRoot {
                             readonly property bool current: Hyprland.focusedWorkspace?.id === wsId
                             readonly property bool picked: root.selected === wsId
                             readonly property var wins: root.shown ? root.windowsOn(wsId) : []
-                            readonly property bool isNew: !wins.length && !current   // the "+" tile after the last workspace
+                            readonly property bool pinned: root.pins[wsId] !== undefined
+                            readonly property bool isNew: !wins.length && !current && !pinned   // the "+" tile after the last workspace
                             // the monitor's area, like Mission Control: in the scrolling layout, off-screen columns
                             // aren't rendered by Hyprland, so there'd be nothing to capture for them anyway
                             readonly property var box: ({ x: win.hmon?.x ?? 0, y: win.hmon?.y ?? 0,
@@ -319,7 +327,7 @@ ShellRoot {
                                 Text {
                                     id: label
                                     anchors.centerIn: parent
-                                    text: tile.wsId
+                                    text: tile.pinned ? `${tile.wsId}  ·  ${root.pins[tile.wsId]}` : tile.wsId
                                     font { pixelSize: 13; weight: Font.DemiBold; family: "Google Sans Flex" }
                                     color: tile.current ? root.col("onPrimary", "#442a21") : root.col("onSurface", "#f9e0d9")
                                 }

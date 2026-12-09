@@ -179,6 +179,7 @@ npm
 nss-mdns
 nwg-look
 ollama-vulkan
+openai-codex
 opencl-mesa
 openssh
 os-prober
@@ -201,6 +202,7 @@ power-profiles-daemon
 pv
 python
 python-defusedxml
+python-gobject
 python-packaging
 python-pip
 python-pypresence

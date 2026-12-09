@@ -115,6 +115,7 @@ hypridle
 hyprland
 hyprlock
 hyprpaper
+hyprpicker
 hyprpolkitagent
 inetutils
 iwd

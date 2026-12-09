@@ -30,6 +30,7 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
 - **Hyprland 0.57+ Lua config** (`hypr/hyprland.lua` → Lucid's `hypr/modules/*`, `dwindle` layout):
   - `hypr/modules/*` (and `hypr/scripts/reload.sh`, `cursor-plugin.sh`, `wallpaper/`) are owned by Lucid's installer (`.gitignore`d, sha256-checked against `hypr/modules/.lucid-shipped`). Do **not** edit them directly — Lucid updates overwrite them.
   - Lucid Settings writes `hypr/lucid-{glass,monitors,settings,specials,startup}.lua` and `lucid/keybinds.json`.
+  - `hypr/lucid-specials.lua` is **regenerated** from `~/.config/quickshell/lucidprefs/prefs.json` (untracked) whenever the Workspaces settings change, so hand edits there are temporary. `quickshell/Specials.qml` is patched locally so a custom app only takes the class guess when its desktop entry has no `StartupWMClass` (otherwise the Chrome web-app entries added a wildcard `google-chrome` rule that pulled every Chrome window into the special workspace); a Lucid update overwrites that patch.
   - Personal Hyprland overrides live in `hypr/hypr-user.lua` (loaded at the bottom of `hypr/hyprland.lua`; `install.sh` preserves `require("hypr-user")` across updates).
 - **Custom hooks in `hypr/hypr-user.lua`**:
   - `hypr/scripts/gtk-lucid.sh` — points `~/.config/gtk-{3,4}.0/gtk.css` at Lucid's generated `colors.css`.

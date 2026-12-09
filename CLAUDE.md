@@ -17,7 +17,8 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
   fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's
   terminal query, which made every new tab hang 10 s and swallow the first typed command.
 - sudo accepts the **fingerprint reader** (`fprintd`, Elan MOC `04f3:0c82`) as well as the password.
-  - Note: killing a `fprintd` client mid-scan wedges the Elan driver ("Device was already claimed"). SDDM fingerprint login (Lucid's PAM block in `/etc/pam.d/sddm`) leaves the GNOME keyring locked: type the password when prompted.
+  - `fprint-fix/install.sh` (once with sudo) installs `/usr/local/bin/fprint-reset`, the `fprintd-suspend`/`fprintd-resume` units (runtime-mask fprintd around sleep, USB reset on resume), the udev rule that keeps the sensor out of runtime autosuspend, and a polkit-gated `fprintd-recover.service` (`sudo systemctl start fprintd-recover.service`).
+  - Note: killing a `fprintd` client mid-scan wedges the Elan driver ("Device was already claimed"); run the recover unit above. SDDM fingerprint login (Lucid's PAM block in `/etc/pam.d/sddm`) leaves the GNOME keyring locked: type the password when prompted.
 - Audio: laptop speakers (Ryzen HD Audio) + **3.5 mm jack** (previously Razer USB Sound Card dongle `1532:0529`, which dropped off USB with `-110` timeouts).
   - Jack detection works (`amixer -c Generic_1 contents` → `Headphone Jack` on); if muted at 0%, fix with `pactl set-sink-port <sink> analog-output-headphones` + unmute.
   - `pipewire/pipewire.conf.d/10-sample-rates.conf` allows 44.1–192 kHz so PipeWire follows the source rate.
@@ -54,12 +55,12 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
 - Prefer testing a command harmlessly before writing it into a config. Don't run things that would lock the screen, turn it off, or kill the session without asking.
 
 ## Git
-- `.gitignore` is a **whitelist**: tracked configs are `hypr/` (excluding `modules/`, `colors.conf`, and Lucid-owned scripts), `kitty/` (excluding `matugen-colors.conf`, `lucid-glass.conf`), `lucid/keybinds.json`, `fish/` (`config.fish`, `conf.d`), `starship.toml`, `uwsm/`, `environment.d/`, `autostart/nm-applet.desktop`, `pipewire/`, `battery-limit/`, `pkglist/`, `bootstrap.sh`, `docs/`, `CLAUDE.md`, `README.md`.
+- `.gitignore` is a **whitelist**: tracked configs are `hypr/` (excluding `modules/`, `colors.conf`, and Lucid-owned scripts), `kitty/` (excluding `matugen-colors.conf`, `lucid-glass.conf`), `lucid/keybinds.json`, `fish/` (`config.fish`, `conf.d`), `starship.toml`, `uwsm/`, `environment.d/`, `autostart/nm-applet.desktop`, `pipewire/`, `battery-limit/`, `fprint-fix/`, `pkglist/`, `bootstrap.sh`, `docs/`, `CLAUDE.md`, `README.md`.
 - **Live `~/.config` hazard**: never run `git switch main` inside a live Hyprland session — Hyprland hot-reloads `hypr/hyprland.lua` as soon as the file changes. Log out first before switching branches. Also pass `--` after branch name (`git log lucid --`) because the `lucid/` directory exists.
 - `pkglist/` holds explicitly installed packages (`native.txt`, `foreign.txt`); refresh with `pkglist/update.sh` after installing/removing things.
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to Lucid shell`). Small, one topic per commit.
 - Commit only when I ask. **Backed up to a public GitHub repo** (`origin` = github.com/dGarmana/dotfiles): scan new files for secrets/personal data before every push.
-- **New machine**: `./bootstrap.sh` (repo root) installs packages, fetches/installs Lucid v1.21.2, ensures `require("hypr-user")` stays in `hypr/hyprland.lua`, and prints the manual checklist (`--dry-run` to preview).
+- **New machine**: `./bootstrap.sh` (repo root) installs packages, fetches/installs Lucid v1.21.2, offers the HP battery limit and the Elan fingerprint fix, ensures `require("hypr-user")` stays in `hypr/hyprland.lua`, and prints the manual checklist (`--dry-run` to preview).
 
 ## Agent skills
 

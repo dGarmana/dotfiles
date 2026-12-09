@@ -1,7 +1,7 @@
 #!/bin/sh
-# Rebuild this desktop on a fresh CachyOS install from the dotfiles repo (lucid branch).
+# Rebuild this desktop on a fresh CachyOS install from the dotfiles repo (main = Lucid setup).
 #
-#   git clone -b lucid https://github.com/dGarmana/dotfiles ~/.config.new
+#   git clone https://github.com/dGarmana/dotfiles ~/.config.new
 #   ~/.config.new/bootstrap.sh            # moves it into place as ~/.config and runs every step
 #   ~/.config/bootstrap.sh --dry-run      # only print what would run
 #
@@ -37,7 +37,7 @@ step "packages (pkglist/)"
 command -v paru >/dev/null || run sudo pacman -S --needed paru
 # Legacy main-branch packages (Caelestia shell, niri, waybar, fuzzel, mako) and local
 # ones paru can't fetch are skipped on a fresh Lucid install.
-legacy='^(caelestia-|inir-|ai\.storyteller\.|niri|waybar|mako|fuzzel)'
+legacy='^(caelestia-|inir-|ai\.storyteller\.|niri$|niri-|waybar$|mako$|fuzzel$)'
 grep -vE "$legacy" pkglist/native.txt > "${TMPDIR:-/tmp}/native.txt"
 run sudo pacman -S --needed - < "${TMPDIR:-/tmp}/native.txt"
 grep -vE "$legacy" pkglist/foreign.txt > "${TMPDIR:-/tmp}/foreign.txt"
@@ -61,7 +61,7 @@ fi
 
 # ── 4. Chrome policy dir + laptop-specific ───────────────────────────────────
 step "Chrome theme colour policy dir (written by chrome-theme.sh)"
-run sudo install -d -m 777 /etc/opt/chrome/policies/managed
+run sudo install -d -o "$(id -un)" -g "$(id -gn)" -m 0755 /etc/opt/chrome/policies/managed
 
 step "laptop-specific"
 if grep -q "HP" /sys/class/dmi/id/sys_vendor 2>/dev/null && ask "HP laptop: install the 80% battery charge limit?"; then

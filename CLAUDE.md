@@ -80,7 +80,7 @@ Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Ca
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
 so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is not started with hypridle.conf** (it would lock a second time); hyprlock + hypridle.conf
 stay as a fallback. A second hypridle runs `hypr/hypridle-unlock.conf` (autostart): no listeners, only `on_unlock_cmd` =
-`hyprctl setcursor capitaine-cursors-light 24`, because the cursor was sometimes invisible after unlocking. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
+`hyprctl setcursor $(set-cursor.sh --get)`, because the cursor was sometimes invisible after unlocking. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
 wedges fprintd (see the fingerprint note above). Password only, same as hyprlock had. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
 Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
 is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.
@@ -124,7 +124,10 @@ pinned tokscale 4.25.0 in `~/.local/share/tokscale` (`npm i --prefix ~/.local/sh
 `iNiR-qtct.conf` for qt6ct, GTK css). Runs at Hyprland start and (backgrounded) in Caelestia's theme postHook, under iNiR's real lock; Caelestia's own GTK writer is off (`theme.enableGtk: false` in `caelestia/cli.json`) so `gtk.css` has one writer; niri's `90-user-extra.kdl` runs iNiR's writer at login
 to put iNiR's colours back. Dolphin needs `[UiSettings] ColorScheme=Darkly` in `dolphinrc` (untracked; it was `BreezeDark`, which ignores both shells;
 empty falls back to a light scheme). Qt apps pick up new colours on restart.
-Cursor: `capitaine-cursors-light` 24 everywhere (uwsm/env, environment.d/cursor.conf, niri).
+Cursor: `capitaine-cursors` (dark) 24 everywhere (was -light until 2026-12-09). **Change it only with `hypr/scripts/set-cursor.sh <theme> [size]`** (or Caelestia
+settings → Wallpaper & style → Cursor, `nexus-cursor.patch`): it rewrites uwsm/env, environment.d/cursor.conf, GTK 3/4 settings.ini,
+~/.icons/default + ~/.local/share/icons/default and niri's 10-input-and-cursor.kdl (iNiR may reset it on update), then applies it live;
+hypridle-unlock.conf reads it with `--get` at unlock (hypridle never reloads its config).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's
 bar clock show the hour as `; :`. Its symlink was moved to `~/inir-backup/GoogleSansFlex.ttf.symlink-disabled` and Caelestia's full variable font
@@ -235,6 +238,7 @@ Features in the diffs:
   is gone; resident/transient never count; restored ones after a restart are read. 9+ cap, red if critical, focused monitor only, hidden
   while the sidebar is open or the screen is shared; muted bell always shown during DND.
 - **Auto DND**: notification popups hidden while screen sharing (Hyprland `screencast` event). Fullscreen DND is Caelestia's own setting.
+- **Cursor picker** (`nexus-cursor.patch`): Wallpaper & style page gets Cursor theme + size rows, calling `hypr/scripts/set-cursor.sh`.
 - **Active window unread suffix** (`active-window-unread-suffix.patch`): bar active window in compact mode drops trailing ` – (N)` unread counts (e.g. Telegram) before picking the last segment.
 Helpers outside the shell: `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh`
 caches the true health in `~/.cache/battery-health`, because with the 80% limit on HP reports energy_full as the capped value; `top-apps.sh`).

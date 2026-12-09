@@ -1,0 +1,116 @@
+--- a/modules/nexus/pages/WallpaperAndStyle.qml
++++ b/modules/nexus/pages/WallpaperAndStyle.qml
+@@ -2,6 +2,8 @@
+ 
+ import QtQuick
+ import QtQuick.Layouts
++import Quickshell
++import Quickshell.Io
+ import Caelestia.Components
+ import Caelestia.Config
+ import Caelestia.I18n
+@@ -16,6 +18,72 @@
+ 
+     title: Tr.tr("Wallpaper & style")
+ 
++    // shell-patches: cursor theme + size, written everywhere by ~/.config/hypr/scripts/set-cursor.sh
++    readonly property string cursorScript: Quickshell.env("HOME") + "/.config/hypr/scripts/set-cursor.sh"
++    property string cursorTheme
++    property int cursorSize: 24
++    property list<string> cursorThemes
++
++    property var cursorPending: null // latest choice made while the script was still running
++
++    function setCursor(theme: string, size: int): void {
++        cursorTheme = theme;
++        cursorSize = size;
++        if (cursorSet.running) {
++            cursorPending = [theme, size];
++            return;
++        }
++        cursorSet.command = [cursorScript, theme, String(size)];
++        cursorSet.running = true;
++    }
++
++    Item { // non-visual helpers (PageBase only takes Items as children)
++    Process {
++        running: true
++        command: [root.cursorScript, "--get"]
++        stdout: StdioCollector {
++            onStreamFinished: {
++                const [t, s] = text.trim().split(" ");
++                root.cursorTheme = t ?? "";
++                root.cursorSize = parseInt(s) || 24;
++            }
++        }
++    }
++
++    Process {
++        running: true
++        command: [root.cursorScript, "--list"]
++        stdout: StdioCollector {
++            onStreamFinished: root.cursorThemes = text.trim().split("\n").filter(t => t)
++        }
++    }
++
++    Process {
++        id: cursorSet
++
++        onExited: {
++            const p = root.cursorPending;
++            root.cursorPending = null;
++            if (p)
++                root.setCursor(p[0], p[1]);
++        }
++    }
++
++    Variants {
++        id: cursorVariants
++
++        model: root.cursorThemes
++
++        MenuItem {
++            required property string modelData
++
++            text: modelData
++            icon: modelData === root.cursorTheme ? "check" : ""
++            activeIcon: "arrow_selector_tool"
++        }
++    }
++    }
++
+     ColumnLayout {
+         anchors.horizontalCenter: parent.horizontalCenter
+         anchors.top: parent.top
+@@ -196,5 +264,31 @@
+             checked: !Colours.light
+             onToggled: Colours.setMode(checked ? "dark" : "light")
+         }
++
++        // shell-patches: cursor
++        SelectRow {
++            first: true
++            label: Tr.tr("Cursor theme")
++            subtext: Tr.tr("Used by every app and session")
++            menuOnTop: true
++            menuItems: cursorVariants.instances
++            active: menuItems.find(i => i.text === root.cursorTheme) ?? null
++            fallbackIcon: "arrow_selector_tool"
++            fallbackText: root.cursorTheme
++            onSelected: item => root.setCursor(item.text, root.cursorSize)
++        }
++
++        StepperRow {
++            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
++
++            last: true
++            label: Tr.tr("Cursor size")
++            subtext: Tr.tr("Restart open apps to update")
++            value: root.cursorSize
++            from: 16
++            to: 64
++            stepSize: 4
++            onMoved: v => root.setCursor(root.cursorTheme, v)
++        }
+     }
+ }

@@ -124,6 +124,10 @@ pinned tokscale 4.25.0 in `~/.local/share/tokscale` (`npm i --prefix ~/.local/sh
 `iNiR-qtct.conf` for qt6ct, GTK css). Runs at Hyprland start and (backgrounded) in Caelestia's theme postHook, under iNiR's real lock; Caelestia's own GTK writer is off (`theme.enableGtk: false` in `caelestia/cli.json`) so `gtk.css` has one writer; niri's `90-user-extra.kdl` runs iNiR's writer at login
 to put iNiR's colours back. Dolphin needs `[UiSettings] ColorScheme=Darkly` in `dolphinrc` (untracked; it was `BreezeDark`, which ignores both shells;
 empty falls back to a light scheme). Qt apps pick up new colours on restart.
+Folder icons: `hypr/scripts/folder-colors.py` (run at the end of app-theme.sh) recolours Papirus' blue folder/user icons to Caelestia's
+`primary` into `~/.local/share/icons/{Papirus,Papirus-Dark}` (user dir is merged before /usr/share/icons, so the theme name stays
+Papirus-Dark; no root). Dirs carry a `.caelestia-folders` stamp; `--remove` = stock blue. Shared with niri (last Caelestia accent).
+Dolphin needs a restart to show a new colour (the script drops `~/.cache/icon-cache.kcache`).
 Cursor: `capitaine-cursors` (dark) 24 everywhere (was -light until 2026-12-09). **Change it only with `hypr/scripts/set-cursor.sh <theme> [size]`** (or Caelestia
 settings → Wallpaper & style → Cursor, `nexus-cursor.patch`): it rewrites uwsm/env, environment.d/cursor.conf, GTK 3/4 settings.ini,
 ~/.icons/default + ~/.local/share/icons/default and niri's 10-input-and-cursor.kdl (iNiR may reset it on update), then applies it live;

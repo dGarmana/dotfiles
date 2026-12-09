@@ -27,6 +27,7 @@
 # PipeWire user overrides (sample-rate switching)
 !/pipewire/
 !/battery-limit/
+!/fprint-fix/
 # Lucid: only my keybind list (the rest of ~/.config/lucid is Lucid's own scripts/themes)
 !/lucid/
 /lucid/*

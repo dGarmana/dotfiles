@@ -11,6 +11,7 @@ notify() {
 # Preview only: whole UTF-8 characters, and no Markdown/HTML that Caelestia would render (links, images, emphasis)
 preview() { head -c 120 | iconv -c -f utf-8 -t utf-8 | tr '<>*_`#[]()!' '           '; }
 
+src=
 if [ "$1" = "--file" ]; then src=$2; else geom=$(slurp) || exit 0; fi   # Esc = cancel quietly
 langs=$(tesseract --list-langs 2>/dev/null)
 lang=${OCR_LANG:-eng$(printf '%s\n' "$langs" | grep -qx ind && echo +ind)}

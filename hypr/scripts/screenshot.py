@@ -55,15 +55,22 @@ def main() -> int:
     title = "Screenshot copied" if copy_image() else "Screenshot saved · clipboard copy failed"
 
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+    def notify(summary, body, acts=(), hints=None, timeout=8000):
+        return bus.call_sync(
+            "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+            "Notify",
+            GLib.Variant("(susssasa{sv}i)", ("Screenshot", 0, "camera-photo", summary, body, list(acts),
+                                             hints or {}, timeout)),
+            GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, -1, None,
+        ).unpack()[0]
+
     actions = ["copy-image", "Copy image", "copy-text", "Copy text", "annotate", "Annotate"]
     hints = {"image-path": GLib.Variant("s", "file://" + path)}
-    nid = bus.call_sync(
-        "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
-        "Notify",
-        GLib.Variant("(susssasa{sv}i)", ("Screenshot", 0, "camera-photo", title,
-                                         os.path.basename(path), actions, hints, 8000)),
-        GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, -1, None,
-    ).unpack()[0]
+    try:
+        nid = notify(title, os.path.basename(path), actions, hints)
+    except GLib.Error:  # no notification daemon (e.g. Caelestia restarting): the file is saved and copied already
+        return 0
 
     loop = GLib.MainLoop()
 
@@ -73,8 +80,11 @@ def main() -> int:
             return
         if signal == "ActionInvoked":
             action = args[1]
-            if action == "copy-image":
-                copy_image()
+            if action == "copy-image" and not copy_image():
+                try:
+                    notify("Clipboard copy failed", os.path.basename(path), timeout=4000)
+                except GLib.Error:
+                    pass
             elif action == "copy-text":
                 subprocess.Popen(["sh", os.path.join(HERE, "ocr.sh"), "--file", path])
             elif action == "annotate":

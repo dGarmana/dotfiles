@@ -1,7 +1,8 @@
 #!/bin/sh
 # Text Extractor (PowerToys-style): select an area, its text goes to the clipboard. Bound to Super+Shift+T.
 # grim captures at 2x for better recognition; languages: English + Indonesian if installed (tesseract-data-ind),
-# override with OCR_LANG=eng+jpn etc. Notifies via gdbus (notify-send is broken until the next full upgrade).
+# override with OCR_LANG=eng+jpn etc. `ocr.sh --file <png>` reads an existing screenshot instead (upscaled 2x, used
+# by the screenshot notification's "Copy text" action in screenshot.py). Notifies via gdbus (notify-send is broken until the next full upgrade).
 notify() {
     # "--" so text starting with "-" isn't read as a gdbus option
     gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
@@ -10,13 +11,18 @@ notify() {
 # Preview only: whole UTF-8 characters, and no Markdown/HTML that Caelestia would render (links, images, emphasis)
 preview() { head -c 120 | iconv -c -f utf-8 -t utf-8 | tr '<>*_`#[]()!' '           '; }
 
-geom=$(slurp) || exit 0                      # Esc = cancel quietly
+src=
+if [ "$1" = "--file" ]; then src=$2; else geom=$(slurp) || exit 0; fi   # Esc = cancel quietly
 langs=$(tesseract --list-langs 2>/dev/null)
 lang=${OCR_LANG:-eng$(printf '%s\n' "$langs" | grep -qx ind && echo +ind)}
 
 tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/ocr.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-if ! grim -s 2 -g "$geom" "$tmp/shot.png" 2>"$tmp/err"; then
+if [ -n "$src" ]; then
+    if ! magick "$src" -resize 200% "$tmp/shot.png" 2>"$tmp/err"; then
+        notify "Couldn't read the screenshot" "$(preview < "$tmp/err")"; exit 1
+    fi
+elif ! grim -s 2 -g "$geom" "$tmp/shot.png" 2>"$tmp/err"; then
     notify "Screenshot failed" "$(preview < "$tmp/err")"; exit 1
 fi
 if ! tesseract "$tmp/shot.png" "$tmp/out" -l "$lang" --psm 6 2>"$tmp/err"; then

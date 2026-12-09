@@ -8,12 +8,12 @@ return {
     workspaces = {
         special = { enabled = true, apps = {} },
         music = { enabled = true, apps = {
-            { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-Default", "google-chrome", "crx_cinhimbnkkaeohfgghhklpknlkffjgod" } },
+            { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-Default", "crx_cinhimbnkkaeohfgghhklpknlkffjgod" } },
         } },
         comms = { enabled = true, apps = {
             { name = "Discord", cmd = "exec '/usr/bin/discord' '--url' '--'", class = { "discord" } },
             { name = "Telegram", cmd = "exec 'Telegram' '--'", class = { "org.telegram.desktop", "telegramdesktop", "telegram-desktop" } },
-            { name = "WhatsApp Web", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=hnpfjngllnobngcgfapefoaidbinmjnm'", class = { "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", "google-chrome", "crx_hnpfjngllnobngcgfapefoaidbinmjnm" } },
+            { name = "WhatsApp Web", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=hnpfjngllnobngcgfapefoaidbinmjnm'", class = { "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", "crx_hnpfjngllnobngcgfapefoaidbinmjnm" } },
         } },
         todo = { enabled = true, apps = {} },
         sysmon = { enabled = true, apps = {

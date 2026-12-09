@@ -3,7 +3,8 @@
 
 Captures with grim (+ slurp for a region), saves to ~/Pictures/Screenshots, copies the image, then shows a Caelestia
 notification with the thumbnail and three actions: Copy image (again, if the clipboard moved on), Copy text (OCR of
-this same capture via ocr.sh --file, no second selection) and Annotate (swappy). Waits for a click for up to 10 min.
+this same capture via ocr.sh --file, no second selection) and Annotate (swappy). Region captures freeze the
+screen first (hyprpicker -r -z), like Snipping Tool. Waits for a click for up to 10 min.
 Notifications go over D-Bus directly (notify-send is broken until the next full upgrade).
 """
 import os
@@ -19,6 +20,16 @@ from gi.repository import Gio, GLib  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.expanduser("~/Pictures/Screenshots")
 WAIT_MS = 10 * 60 * 1000
+
+
+def wait_for_layer(namespace: str, timeout: float = 1.0) -> None:
+    """Wait until a layer surface with this namespace is mapped (hyprctl layers), at most `timeout` seconds."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        out = subprocess.run(["hyprctl", "layers", "-j"], capture_output=True, text=True).stdout
+        if f'"namespace": "{namespace}"' in out:
+            return
+        time.sleep(0.03)
 
 
 def reserve_path() -> str:
@@ -39,12 +50,29 @@ def main() -> int:
     os.makedirs(DIR, exist_ok=True)
     cmd = ["grim"]
     if not full:
-        sel = subprocess.run(["slurp"], capture_output=True, text=True)
-        if sel.returncode != 0:  # Esc = cancel quietly
-            return 0
-        cmd += ["-g", sel.stdout.strip()]
-    path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
-    if subprocess.run(cmd + [path]).returncode != 0:
+        # Freeze frame: hyprpicker -r -z shows a still of the screen as an overlay, so tooltips, menus and video
+        # frames hold still while the region is dragged; grim then captures that still. Killed right after.
+        # -d: no colour-preview circle at the cursor (it would end up in the capture).
+        try:
+            freeze = subprocess.Popen(["hyprpicker", "-r", "-z", "-d"], stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL, start_new_session=True)
+            wait_for_layer("hyprpicker")  # slurp must open on top of the still, not under it
+        except OSError:  # hyprpicker missing: capture unfrozen rather than not at all
+            freeze = None
+        try:
+            sel = subprocess.run(["slurp"], capture_output=True, text=True)
+            if sel.returncode != 0:  # Esc = cancel quietly
+                return 0
+            cmd += ["-g", sel.stdout.strip()]
+            path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
+            ok = subprocess.run(cmd + [path]).returncode == 0
+        finally:
+            if freeze:
+                freeze.terminate()
+    else:
+        path = reserve_path()
+        ok = subprocess.run(cmd + [path]).returncode == 0
+    if not ok:
         os.unlink(path)
         return 1
 

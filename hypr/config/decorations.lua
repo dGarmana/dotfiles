@@ -43,7 +43,7 @@ hl.config({
             popups = true,
             noise = 0.02,
             vibrancy = 0.2,
-            special = true,
+            special = false,  -- blurring behind a special workspace re-blurs the whole screen every frame of its slide (stutter on the 740M)
         },
         shadow = {
             enabled = true,

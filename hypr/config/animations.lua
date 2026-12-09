@@ -30,5 +30,7 @@ hl.animation({ leaf = "layers",      enabled = true, speed = 2, bezier = "emphas
 
 -- Workspaces slide vertically (matches the vertical workspace list in Caelestia's bar)
 hl.animation({ leaf = "workspaces",          enabled = true, speed = 4, bezier = "emphasizedDecel", style = "slidefadevert 20%" })
-hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 3, bezier = "emphasizedDecel", style = "slidevert" })
-hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2, bezier = "emphasizedAccel", style = "slidevert" })
+-- Special workspaces (drop-down terminal): a short slide + fade on the "glide" spring. A full-height slidevert moved
+-- 1200 px in a few frames and stuttered.
+hl.animation({ leaf = "specialWorkspaceIn",  enabled = true, speed = 4, spring = "glide",          style = "slidefadevert 15%" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 2, bezier = "emphasizedAccel", style = "slidefadevert 15%" })

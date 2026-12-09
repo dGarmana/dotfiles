@@ -198,3 +198,16 @@ hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
+
+-- Drop-down terminal (Super+`): kitty in the special workspace "term", slid down over the current workspace.
+-- First press starts it, later presses show/hide it; the shell keeps running while hidden.
+-- A press within ~1-2 s of a launch is ignored, so a double tap before kitty maps doesn't start a second one.
+local droptermLaunched = 0
+hl.bind(mainMod .. " + grave", function()
+    for _, w in ipairs(hl.get_windows()) do
+        if w.class == "dropterm" then return hl.dispatch(hl.dsp.workspace.toggle_special("term")) end
+    end
+    if os.time() - droptermLaunched < 2 then return end
+    droptermLaunched = os.time()
+    hl.dispatch(hl.dsp.exec_cmd("kitty --class dropterm"))
+end)

@@ -2,6 +2,7 @@
 return {
     xdg = false,
     env = {
+        { name = "_JAVA_AWT_WM_NONREPARENTING", value = "1" },
     },
     apps = {
     },

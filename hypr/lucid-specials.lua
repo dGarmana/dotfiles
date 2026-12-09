@@ -8,12 +8,12 @@ return {
     workspaces = {
         special = { enabled = true, apps = {} },
         music = { enabled = true, apps = {
-            { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "crx_cinhimbnkkaeohfgghhklpknlkffjgod", "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-default" } },
+            { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-Default", "google-chrome", "crx_cinhimbnkkaeohfgghhklpknlkffjgod" } },
         } },
         comms = { enabled = true, apps = {
-            { name = "Telegram", cmd = "exec 'Telegram'", class = { "org.telegram.desktop" } },
-            { name = "WhatsApp", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=hnpfjngllnobngcgfapefoaidbinmjnm'", class = { "crx_hnpfjngllnobngcgfapefoaidbinmjnm", "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-default" } },
             { name = "Discord", cmd = "exec '/usr/bin/discord' '--url' '--'", class = { "discord" } },
+            { name = "Telegram", cmd = "exec 'Telegram' '--'", class = { "org.telegram.desktop", "telegramdesktop", "telegram-desktop" } },
+            { name = "WhatsApp Web", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=hnpfjngllnobngcgfapefoaidbinmjnm'", class = { "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", "google-chrome", "crx_hnpfjngllnobngcgfapefoaidbinmjnm" } },
         } },
         todo = { enabled = true, apps = {} },
         sysmon = { enabled = true, apps = {

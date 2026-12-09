@@ -3,7 +3,8 @@
 
 Captures with grim (+ slurp for a region), saves to ~/Pictures/Screenshots, copies the image, then shows a Caelestia
 notification with the thumbnail and three actions: Copy image (again, if the clipboard moved on), Copy text (OCR of
-this same capture via ocr.sh --file, no second selection) and Annotate (swappy). Waits for a click for up to 10 min.
+this same capture via ocr.sh --file, no second selection) and Annotate (swappy). Region captures freeze the
+screen first (hyprpicker -r -z), like Snipping Tool. Waits for a click for up to 10 min.
 Notifications go over D-Bus directly (notify-send is broken until the next full upgrade).
 """
 import os
@@ -39,12 +40,23 @@ def main() -> int:
     os.makedirs(DIR, exist_ok=True)
     cmd = ["grim"]
     if not full:
-        sel = subprocess.run(["slurp"], capture_output=True, text=True)
-        if sel.returncode != 0:  # Esc = cancel quietly
-            return 0
-        cmd += ["-g", sel.stdout.strip()]
-    path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
-    if subprocess.run(cmd + [path]).returncode != 0:
+        # Freeze frame: hyprpicker -r -z shows a still of the screen as an overlay, so tooltips, menus and video
+        # frames hold still while the region is dragged; grim then captures that still. Killed right after.
+        freeze = subprocess.Popen(["hyprpicker", "-r", "-z"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.15)  # let the still appear before slurp draws over it
+        try:
+            sel = subprocess.run(["slurp"], capture_output=True, text=True)
+            if sel.returncode != 0:  # Esc = cancel quietly
+                return 0
+            cmd += ["-g", sel.stdout.strip()]
+            path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
+            ok = subprocess.run(cmd + [path]).returncode == 0
+        finally:
+            freeze.terminate()
+    else:
+        path = reserve_path()
+        ok = subprocess.run(cmd + [path]).returncode == 0
+    if not ok:
         os.unlink(path)
         return 1
 

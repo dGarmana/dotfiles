@@ -138,3 +138,12 @@ hl.window_rule({
     match     = { class = "^showcase-.*$" },
     workspace = "10",
 })
+
+-- Drop-down terminal (binds.lua, Super+`): top half of the screen, in special:term (slides in via specialWorkspace anims)
+hl.window_rule({
+    match     = { class = "^dropterm$" },
+    workspace = "special:term",
+    float     = true,
+    size      = { "monitor_w*0.96", "monitor_h*0.5" },
+    move      = { "monitor_w*0.02", "monitor_h*0.03" },
+})

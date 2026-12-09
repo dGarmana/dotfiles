@@ -124,6 +124,14 @@ hl.layer_rule({
   ignore_alpha = 0.3,
 })
 
+-- Workspace overview (hypr/overview/shell.qml): blur behind its dimmed backdrop
+hl.layer_rule({
+  name = "overview-blur",
+  match = { namespace = "^overview$" },
+  blur = true,
+  ignore_alpha = 0.1,
+})
+
 -- Ricing showcase (hypr/scripts/rice-showcase.sh): tiled in a 2x2 grid on workspace 10 (lua:grid layout, misc.lua),
 -- out of the way of the normal scrolling workspaces (or closed with Super+Q).
 hl.window_rule({

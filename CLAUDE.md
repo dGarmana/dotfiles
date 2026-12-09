@@ -55,6 +55,15 @@ Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its system
 **mako is masked** (`systemctl --user mask mako`): D-Bus used to auto-start it at login before Caelestia, stealing org.freedesktop.Notifications so Caelestia never got notifications. `notify-send` is broken until the next full upgrade (libnotify symbol mismatch); test with `gdbus call ... Notify`.
 **Text Extractor** (Super+Shift+T, `hypr/scripts/ocr.sh`): slurp → `grim -s 2` → tesseract (eng, +ind if `tesseract-data-ind` is installed;
 `OCR_LANG=` overrides) → wl-copy, notification via gdbus.
+**Workspace overview** (`hypr/overview/shell.qml`, own Quickshell instance `qs -p ~/.config/hypr/overview -d` from autostart; hyprexpo was
+dropped from hyprland-plugins in 2026-05): live thumbnails per workspace in Caelestia colours. Super+Tab = cycle workspaces (hold Super, tap Tab /
+Shift+Tab or arrows, release Super to jump; last tile "+" = new workspace; focused monitor only; IPC `next`/`prev`). While open, Hyprland is
+in the `overview` submap (binds.lua), so arrows/Super+arrows never reach windows; Esc always resets it. Super release is a submap
+`release` bind → `overview:release`, 4-finger pinch in = browse (`toggle`). Input via HyprlandFocusGrab.
+Off-screen scrolling columns aren't rendered by Hyprland, so tiles show the visible screen only. Restart: `kill` its qs PID (NOT `qs ... kill`: with the global shortcuts it crashes on teardown and Quickshell's crash handler
+respawns it, leaving two instances that each get every shortcut), then the command above. Binds use `hl.dsp.global("overview:next")` (no process start).
+**Touchpad gestures** (`hypr/config/inputs.lua`): 3f sideways = scroll columns, 3f up/down = workspace, 4f up/down = Caelestia dashboard/launcher,
+4f right/left = fullscreen/float, 3f pinch = screen zoom, 4f pinch (fingers closing; Hyprland calls it `pinchout`) = overview. Drawer swipes need ~80 px and are ignored while locked.
 Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Caelestia on every colour change, untracked, its `terminal=foot` is unused) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 **One locker only: Caelestia's lock screen** (chosen 2026-12-08 for its look). Idle is handled by Caelestia too, in `general.idle` of
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
@@ -180,8 +189,8 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit (later
   iNiR-generated colour files (`alacritty/colors.toml`, `fuzzel/fuzzel_theme.ini`, `kitty/theme.conf`, `kitty/current-theme.conf`) are ignored on purpose.
   Any other new config dir must be added to `.gitignore` with `!/<dir>/` to be tracked. `quickshell/` is not tracked and of `niri/` only `config.d/90-user-extra.kdl` is (iNiR manages the rest).
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to scrolling layout`). Small, one topic per commit.
-- Commit only when I ask. **Backed up to a private GitHub repo** (`origin` = github.com/dGarmana/dotfiles, branch `main`, since 2026-12-08):
-  push after committing. Keep it private; scan new files for secrets before pushing.
+- Commit only when I ask. **Backed up to a public GitHub repo** (`origin` = github.com/dGarmana/dotfiles, branch `main`, since 2026-12-08):
+  push after committing. **Public since 2026-12-09**: scan new files for secrets/personal data before every push.
 - Also tracked (2026-12-08): `fish/` (config.fish, conf.d; not `fish_variables`), `starship.toml` (its `[palettes.ii]` block is
   rewritten by iNiR on re-theme, so expect colour-only diffs there), `niri/config.d/90-user-extra.kdl` only, `environment.d/`,
   `autostart/nm-applet.desktop` only. Wallpapers (`~/Pictures/Wallpapers`) are not in git.

@@ -166,6 +166,14 @@ hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'sel=$(cliphist list | fuzzel 
 
 -- Keyboard shortcut cheat sheet (hypr/overview/CheatSheet.qml): lists every bind with a description below
 hl.bind(mainMod .. " + slash", hl.dsp.global("overview:cheatsheet"), { description = "Shell: Keyboard shortcuts (this sheet)" })
+-- While the sheet is open: only closing keys work (Esc resets here too, so a crashed sheet can't trap the keyboard)
+hl.define_submap("cheatsheet", function()
+    hl.bind(mainMod .. " + slash", hl.dsp.global("overview:cheatsheet"))
+    hl.bind("Escape", function()
+        hl.dispatch(hl.dsp.submap("reset"))
+        hl.dispatch(hl.dsp.global("overview:cheatsheet"))
+    end)
+end)
 
 -- Notifications
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle sidebar"), { description = "Shell: Notifications sidebar" })

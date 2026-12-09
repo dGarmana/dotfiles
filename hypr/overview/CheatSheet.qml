@@ -13,6 +13,9 @@ Scope {
     id: sheet
     required property var theme          // shell.qml root: col(name, fallback)
     property bool open: false
+    // While open, Hyprland is in the "cheatsheet" submap (binds.lua: only Esc and Super+/), so Super+Q etc. pressed
+    // while reading can't act on the window behind it.
+    onOpenChanged: Hyprland.dispatch(open ? 'hl.dsp.submap("cheatsheet")' : 'hl.dsp.submap("reset")')
     property var groups: []              // [{ name, items: [{ keys, action }] }]
 
     readonly property var order: ["Windows", "Workspaces", "Monitors", "Apps", "Shell", "Tools", "Screen", "Hardware", "Gestures"]
@@ -154,6 +157,11 @@ Scope {
                     contentHeight: flow.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+                    MouseArea {   // clicks on the gaps between cards close it too (the Flickable eats them otherwise)
+                        width: parent.width; height: Math.max(parent.height, flow.implicitHeight)
+                        cursorShape: Qt.ArrowCursor
+                        onClicked: sheet.open = false
+                    }
 
                     Row {
                         id: flow

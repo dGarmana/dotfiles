@@ -19,6 +19,9 @@ ShellRoot {
     id: root
 
     property bool open: false
+    property bool shown: false     // open, or still fading out (keeps thumbnails during the 220 ms fade)
+    onOpenChanged: open ? (shown = true) : hideLater.restart()
+    Timer { id: hideLater; interval: 260; onTriggered: if (!root.open) root.shown = false }
     property bool holding: false   // opened by Super+Tab: releasing Super commits the selection
     property int selected: 1       // highlighted workspace id
     property string selAddr: ""    // highlighted window address ("" = the workspace itself)
@@ -70,7 +73,11 @@ ShellRoot {
     // Opening refreshes Hyprland's window list asynchronously; the first step must use the fresh focus history,
     // or it reads the order from the previous time. Steps pressed while waiting are queued.
     property int queued: 0
-    Timer { id: fresh; interval: 120; onTriggered: { root.step(root.queued > 0 ? 1 : -1, Math.abs(root.queued)); root.queued = 0 } }
+    property bool commitQueued: false   // Super released while waiting for fresh data: commit right after the first step
+    Timer { id: fresh; interval: 120; onTriggered: {
+        root.step(root.queued > 0 ? 1 : -1, Math.abs(root.queued)); root.queued = 0
+        if (root.commitQueued) { root.commitQueued = false; root.commit() }
+    } }
     function stepAfterRefresh(dir) {
         if (open && !fresh.running) { step(dir); return }
         if (!open) { show(); holding = true; fresh.restart() }
@@ -98,6 +105,12 @@ ShellRoot {
         open = true
     }
 
+    // Hyprland global shortcuts (binds.lua: hl.dsp.global("overview:next")): reach this process directly,
+    // no `qs ipc` process to start, so the overlay has focus before a quick Super tap is released.
+    GlobalShortcut { appid: "overview"; name: "next"; onPressed: root.stepAfterRefresh(1) }
+    GlobalShortcut { appid: "overview"; name: "prev"; onPressed: root.stepAfterRefresh(-1) }
+    GlobalShortcut { appid: "overview"; name: "toggle"; onPressed: root.open ? (root.open = false) : (root.holding = false, root.show()) }
+
     IpcHandler {
         target: "overview"
         function toggle(): void { root.open ? (root.open = false) : (root.holding = false, root.show()) }
@@ -114,7 +127,7 @@ ShellRoot {
             id: win
             required property var modelData
             screen: modelData
-            visible: root.open || fade.running
+            visible: root.shown
             color: "transparent"
             anchors { top: true; bottom: true; left: true; right: true }
             exclusionMode: ExclusionMode.Ignore
@@ -129,7 +142,7 @@ ShellRoot {
             }
 
             readonly property var hmon: Hyprland.monitorFor(modelData)
-            readonly property var ids: root.open ? root.workspaceIds(hmon?.name) : []
+            readonly property var ids: root.shown ? root.workspaceIds(hmon?.name) : []
             readonly property int cols: Math.min(4, Math.max(2, Math.ceil(Math.sqrt(ids.length))))
             readonly property int rows: Math.max(1, Math.ceil(ids.length / cols))
             readonly property real gap: 24
@@ -167,7 +180,8 @@ ShellRoot {
                 // hold-Super mode: letting go of Super jumps to the highlighted window
                 Keys.onReleased: e => {
                     if (root.holding && (e.key === Qt.Key_Super_L || e.key === Qt.Key_Super_R || e.key === Qt.Key_Meta)) {
-                        root.commit(); e.accepted = true
+                        if (fresh.running) root.commitQueued = true; else root.commit()
+                        e.accepted = true
                     }
                 }
 
@@ -182,6 +196,7 @@ ShellRoot {
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, parent.parent.width * 0.6 - 40)
                         elide: Text.ElideRight
+                        textFormat: Text.PlainText   // titles come from web pages: never render markup
                         text: root.selWindow ? `${root.selWindow.title || root.selWindow.lastIpcObject?.class || "window"}   ·   workspace ${root.selWindow.lastIpcObject?.workspace?.id ?? "?"}` : ""
                         font { pixelSize: 15; family: "Google Sans Flex" }
                         color: root.col("onSurface", "#f9e0d9")
@@ -201,7 +216,7 @@ ShellRoot {
                             readonly property int wsId: modelData
                             readonly property bool current: Hyprland.focusedWorkspace?.id === wsId
                             readonly property bool picked: root.selected === wsId
-                            readonly property var wins: root.open ? root.windowsOn(wsId) : []
+                            readonly property var wins: root.shown ? root.windowsOn(wsId) : []
                             // the monitor's area, like Mission Control: in the scrolling layout, off-screen columns
                             // aren't rendered by Hyprland, so there'd be nothing to capture for them anyway
                             readonly property var box: ({ x: win.hmon?.x ?? 0, y: win.hmon?.y ?? 0,
@@ -222,7 +237,7 @@ ShellRoot {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onEntered: { root.selected = tile.wsId; root.selAddr = "" }
+                                onPositionChanged: { root.selected = tile.wsId; root.selAddr = "" }   // movement, not enter: tiles appearing under a resting pointer mustn't steal the Tab choice
                                 onClicked: root.goWorkspace(tile.wsId)
                             }
 
@@ -238,7 +253,7 @@ ShellRoot {
 
                                     ScreencopyView {
                                         anchors.fill: parent
-                                        captureSource: root.open ? (modelData.wayland ?? null) : null
+                                        captureSource: root.shown ? (modelData.wayland ?? null) : null
                                         live: true
                                     }
                                     Rectangle {   // hover outline + fallback label when capture isn't available yet
@@ -253,7 +268,7 @@ ShellRoot {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onEntered: { root.selected = tile.wsId; root.selAddr = root.addrOf(modelData) }
+                                        onPositionChanged: { root.selected = tile.wsId; root.selAddr = root.addrOf(modelData) }
                                         onClicked: root.focusWindow(modelData)
                                     }
                                 }

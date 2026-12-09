@@ -127,9 +127,9 @@ hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print",               hl.dsp.exec_cmd("sh -c 'grim -g \"$(slurp)\" - | swappy -f -'"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'grim - | swappy -f -'"))
 -- Workspace overview, Alt-Tab style: hold Super, tap Tab / Shift+Tab, release Super to jump (hypr/overview/shell.qml)
-local ov = "qs -p " .. os.getenv("HOME") .. "/.config/hypr/overview ipc call overview "
-hl.bind(mainMod .. " + Tab",         hl.dsp.exec_cmd(ov .. "next"))
-hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.exec_cmd(ov .. "prev"))
+-- global shortcuts go straight to the running overview (no process start), so a quick Super tap isn't missed
+hl.bind(mainMod .. " + Tab",         hl.dsp.global("overview:next"))
+hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.global("overview:prev"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/ocr.sh")) -- Text Extractor: select area → text on clipboard
 
 -- Clipboard

@@ -48,14 +48,14 @@ hl.gesture({ fingers = 4, direction = "up",    action = caelestia("dashboard") }
 hl.gesture({ fingers = 4, direction = "down",  action = caelestia("launcher") })
 hl.gesture({ fingers = 4, direction = "right", action = "fullscreen" })
 hl.gesture({ fingers = 4, direction = "left",  action = "float" })
--- 4-finger pinch in: workspace overview (hypr/overview); ignored if cancelled or while locked
+-- 4-finger pinch (fingers closing): workspace overview (hypr/overview); ignored if cancelled or while locked
 local overview = {
     finish = function(e)
         if type(e) == "table" and e.cancelled then return end
         hl.exec_cmd("sh -c '[ \"$(caelestia shell lock isLocked)\" = true ] || qs -p $HOME/.config/hypr/overview ipc call overview toggle'")
     end,
 }
-hl.gesture({ fingers = 4, direction = "pinchin", action = overview })
+hl.gesture({ fingers = 4, direction = "pinchout", action = overview })  -- Hyprland 0.57 names it by scale: "pinchout" = fingers closing
 -- 3-finger pinch: zoom the whole screen around the cursor, following the fingers (out = in, in = back out; macOS accessibility zoom).
 -- 2-finger pinch stays with apps.
 hl.gesture({ fingers = 3, direction = "pinch", action = "cursorZoom", mode = "live" })

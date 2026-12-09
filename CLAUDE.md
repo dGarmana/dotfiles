@@ -56,7 +56,7 @@ Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its system
 **Text Extractor** (Super+Shift+T, `hypr/scripts/ocr.sh`): slurp → `grim -s 2` → tesseract (eng, +ind if `tesseract-data-ind` is installed;
 `OCR_LANG=` overrides) → wl-copy, notification via gdbus.
 **Screenshots** (Print = region, Super+Print = screen; `hypr/scripts/screenshot.py`): saved to `~/Pictures/Screenshots` + copied, then a
-Caelestia notification with the thumbnail and Copy image / Copy text (`ocr.sh --file`, same capture) / Annotate (swappy); listens 10 min.
+Caelestia notification with the thumbnail and Image (copy again) / Text (`ocr.sh --file`, same capture) / Edit (swappy); labels kept short because Caelestia's sidebar row scrolls longer ones off; listens 10 min.
 **Workspace overview** (`hypr/overview/shell.qml`, own Quickshell instance `qs -p ~/.config/hypr/overview -d` from autostart; hyprexpo was
 dropped from hyprland-plugins in 2026-05): live thumbnails per workspace in Caelestia colours. Super+Tab = cycle workspaces (hold Super, tap Tab /
 Shift+Tab or arrows, release Super to jump; last tile "+" = new workspace; pinned workspaces (`pins` in shell.qml, also persistent in Hyprland) always show with a label, e.g. 10 "Showcase"; focused monitor only; IPC `next`/`prev`). While open, Hyprland is

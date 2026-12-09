@@ -35,9 +35,12 @@ cd "$CFG"
 # ── 2. packages ──────────────────────────────────────────────────────────────
 step "packages (pkglist/)"
 command -v paru >/dev/null || run sudo pacman -S --needed paru
-run sudo pacman -S --needed - < pkglist/native.txt
-# local/legacy packages (inir-deps, ai.storyteller.*, caelestia-*) are skipped on fresh Lucid installs
-grep -vE '^(inir-deps|ai\.storyteller\.|caelestia-)' pkglist/foreign.txt > "${TMPDIR:-/tmp}/foreign.txt"
+# Legacy main-branch packages (Caelestia shell, niri, waybar, fuzzel, mako) and local
+# ones paru can't fetch are skipped on a fresh Lucid install.
+legacy='^(caelestia-|inir-|ai\.storyteller\.|niri|waybar|mako|fuzzel)'
+grep -vE "$legacy" pkglist/native.txt > "${TMPDIR:-/tmp}/native.txt"
+run sudo pacman -S --needed - < "${TMPDIR:-/tmp}/native.txt"
+grep -vE "$legacy" pkglist/foreign.txt > "${TMPDIR:-/tmp}/foreign.txt"
 run paru -S --needed - < "${TMPDIR:-/tmp}/foreign.txt" || echo "!! some AUR packages failed; re-run paru for them later"
 
 # ── 3. Lucid shell (pinned tarball, no git; keeps ~/.config/quickshell) ──────
@@ -64,6 +67,17 @@ step "laptop-specific"
 if grep -q "HP" /sys/class/dmi/id/sys_vendor 2>/dev/null && ask "HP laptop: install the 80% battery charge limit?"; then
     run sudo sh battery-limit/install.sh
 fi
+# Elan MOC fingerprint sensor (04f3:0c82): stop fprintd around sleep, reset the USB
+# device on resume, and keep it out of USB runtime autosuspend.
+elan=0
+for d in /sys/bus/usb/devices/*; do
+    if [ "$(cat "$d/idVendor" 2>/dev/null)" = 04f3 ] && [ "$(cat "$d/idProduct" 2>/dev/null)" = 0c82 ]; then
+        elan=1; break
+    fi
+done
+if [ "$elan" = 1 ] && ask "Elan fingerprint sensor found: install the suspend/resume + autosuspend fix?"; then
+    run sudo sh fprint-fix/install.sh
+fi
 
 # ── 5. user-side bits ────────────────────────────────────────────────────────
 step "user services + AI usage panel"
@@ -78,7 +92,7 @@ step "manual checklist"
 cat <<'EOF'
 [ ] Copy wallpapers into ~/Pictures/Wallpapers (not in git), then pick one in Lucid (Super -> Wallpaper)
 [ ] Arch mirror: put mirror.citrahost.com first in /etc/pacman.d/mirrorlist (after cachyos-rate-mirrors)
-[ ] Fingerprint: fprintd-enroll (and accept the PAM block if prompted by Lucid's installer)
+[ ] Fingerprint: fprintd-enroll (accept the PAM block if Lucid's installer asks; the Elan fix is installed above)
 [ ] Log in to Claude / Antigravity once so tokscale has data (never `tokscale login/submit`)
 [ ] Dolphin: [UiSettings] ColorScheme=Darkly in ~/.config/dolphinrc
 [ ] Check display/layout/glass preferences in Lucid Settings (Super+, or launcher -> Settings)

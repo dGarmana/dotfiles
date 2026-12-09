@@ -178,12 +178,15 @@
      Item {
 --- a/modules/drawers/Regions.qml
 +++ b/modules/drawers/Regions.qml
-@@ -58,7 +58,12 @@
+@@ -58,7 +58,14 @@
      R {
          panel: root.panels.notifications
-         y: 0
+-        y: 0
 -        height: panel.height + root.borderThickness
-+        height: panel.y + panel.height + root.borderThickness // shell-patches: unread badge pushes popups down
++        // shell-patches: unread badge. Popups sit below the badge (panel.y); with none, only the top border strip.
++        // (Covering 0..panel.y always left an invisible click-eating strip as wide as a popup across the top right.)
++        y: panel.height > 0 ? panel.y : 0
++        height: panel.height + root.borderThickness
 +    }
 +
 +    // shell-patches: unread badge

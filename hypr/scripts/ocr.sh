@@ -12,19 +12,34 @@ notify() {
 preview() { head -c 120 | iconv -c -f utf-8 -t utf-8 | tr '<>*_`#[]()!' '           '; }
 
 src=
-if [ "$1" = "--file" ]; then src=$2; else geom=$(slurp) || exit 0; fi   # Esc = cancel quietly
+# Freeze the screen while the area is dragged (same as Print in screenshot.py), so subtitles and tooltips hold
+# still; grim captures the frozen still. Skipped if hyprpicker is missing. -d: no colour-preview circle.
+freeze=
+unfreeze() { [ -n "$freeze" ] && kill "$freeze" 2>/dev/null; freeze=; }
+if [ "$1" = "--file" ]; then
+    src=$2
+else
+    if command -v hyprpicker >/dev/null; then
+        hyprpicker -r -z -d >/dev/null 2>&1 & freeze=$!
+        i=0   # wait (max ~1 s) until the still is on screen, so slurp opens on top of it
+        until hyprctl layers -j | grep -q '"namespace": "hyprpicker"' || [ $i -ge 33 ]; do sleep 0.03; i=$((i+1)); done
+    fi
+    geom=$(slurp) || { unfreeze; exit 0; }   # Esc = cancel quietly
+fi
 langs=$(tesseract --list-langs 2>/dev/null)
 lang=${OCR_LANG:-eng$(printf '%s\n' "$langs" | grep -qx ind && echo +ind)}
 
 tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/ocr.XXXXXX")
-trap 'rm -rf "$tmp"' EXIT
+trap 'unfreeze; rm -rf "$tmp"' EXIT
 if [ -n "$src" ]; then
     if ! magick "$src" -resize 200% "$tmp/shot.png" 2>"$tmp/err"; then
         notify "Couldn't read the screenshot" "$(preview < "$tmp/err")"; exit 1
     fi
 elif ! grim -s 2 -g "$geom" "$tmp/shot.png" 2>"$tmp/err"; then
+    unfreeze
     notify "Screenshot failed" "$(preview < "$tmp/err")"; exit 1
 fi
+unfreeze   # captured: give the screen back before the (slow) text recognition
 if ! tesseract "$tmp/shot.png" "$tmp/out" -l "$lang" --psm 6 2>"$tmp/err"; then
     notify "Text recognition failed ($lang)" "$(grep -v '^Estimating\|^Detected' "$tmp/err" | preview)"; exit 1
 fi

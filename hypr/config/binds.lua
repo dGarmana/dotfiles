@@ -38,9 +38,11 @@ hl.bind(mainMod .. " + ALT + Right", hl.dsp.layout("colresize +0.1"), { repeatin
 hl.bind(mainMod .. " + ALT + Left",  hl.dsp.layout("colresize -0.1"), { repeating = true })
 hl.bind(mainMod .. " + R",           hl.dsp.layout("colresize +conf"))
 hl.bind(mainMod .. " + SHIFT + R",   hl.dsp.layout("colresize -conf"))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
+-- Super+Shift+1..9/0 = move the window to workspace 1..10 (was "move to monitor N"; single panel here, and
+-- Super+Shift+wheel still moves between monitors)
+for i = 1, 10 do
+    hl.bind(mainMod .. " + SHIFT + " .. digitCode(i % 10), hl.dsp.window.move({ workspace = i }))
+end
 hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
 hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
 hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
@@ -158,7 +160,9 @@ end)
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/ocr.sh")) -- Text Extractor: select area → text on clipboard
 
 -- Clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy'"))
+-- Only copy when something was picked: Esc gives an empty selection, and `cliphist decode | wl-copy` would then
+-- replace the clipboard with nothing (cliphist exits 0 on bad input).
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'sel=$(cliphist list | fuzzel --dmenu) && [ -n \"$sel\" ] && printf %s \"$sel\" | cliphist decode | wl-copy'"))
 
 -- Notifications
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle sidebar"))
@@ -167,16 +171,15 @@ hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("caelestia shell drawers toggle sideb
 ---- WORKSPACES & MONITORS ----
 -------------------------------
 
--- Focus on monitors
-hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
+-- Focus on monitors (Super+Alt+1/2/3; swapped with workspaces, which get the shorter chord)
+hl.bind(mainMod .. " + ALT + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
+hl.bind(mainMod .. " + ALT + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
+hl.bind(mainMod .. " + ALT + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
 
 -- Focus on workspace number
--- Absolute
-for i = 1, NUM_WPM do
-    local key = i % 10
-    hl.bind(mainMod .. " + ALT + " .. digitCode(key), hl.dsp.focus({ workspace = i }))
+-- Absolute: Super+1..9/0 = workspace 1..10 (0 = the pinned Showcase)
+for i = 1, 10 do
+    hl.bind(mainMod .. " + " .. digitCode(i % 10), hl.dsp.focus({ workspace = i }))
 end
 -- Relative
 for i = 1, NUM_WPM do
@@ -210,4 +213,18 @@ hl.bind(mainMod .. " + grave", function()
     if os.time() - droptermLaunched < 2 then return end
     droptermLaunched = os.time()
     hl.dispatch(hl.dsp.exec_cmd("kitty --class dropterm"))
+end)
+
+-- Presentation mode (Super+Shift+P; Super+P is the colour picker): toggle external screens between extend and mirror-the-laptop.
+-- monitors.lua reads the choice from the cache file on reload.
+hl.bind(mainMod .. " + SHIFT + P", function()
+    local path = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-present-mode"
+    local f = io.open(path, "w")
+    if not f then return end
+    local mode = PRESENT_MIRROR and "extend" or "mirror"
+    f:write(mode); f:close()
+    hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
+    local text = mode == "mirror" and "Mirroring the laptop on external screens" or "External screens extend the desktop"
+    hl.dispatch(hl.dsp.exec_cmd("gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+        .. "--method org.freedesktop.Notifications.Notify Display 0 video-display 'Presentation mode' '" .. text .. "' '[]' '{}' 3000"))
 end)

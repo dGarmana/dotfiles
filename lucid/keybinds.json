@@ -419,10 +419,7 @@
       "desc": "Terminal",
       "category": "Function keys",
       "type": "exec",
-      "cmd": "kitty",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "kitty"
     },
     {
       "id": "f9-terminal",
@@ -430,10 +427,7 @@
       "desc": "Terminal",
       "category": "Function keys",
       "type": "exec",
-      "cmd": "kitty",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "kitty"
     },
     {
       "id": "f10-lock",
@@ -452,10 +446,7 @@
       "desc": "Calculator",
       "category": "Function keys",
       "type": "exec",
-      "cmd": "gnome-calculator",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "gnome-calculator"
     },
     {
       "id": "xf86-mute",
@@ -577,10 +568,7 @@
       "desc": "Region screenshot",
       "category": "Screenshots",
       "type": "exec",
-      "cmd": "qs ipc call snap toggle",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "qs ipc call snap toggle"
     },
     {
       "id": "snap-full",
@@ -588,10 +576,7 @@
       "desc": "Full screenshot",
       "category": "Screenshots",
       "type": "exec",
-      "cmd": "qs ipc call screenshot full",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "qs ipc call screenshot full"
     },
     {
       "id": "snap-region-d",
@@ -599,10 +584,7 @@
       "desc": "Region screenshot",
       "category": "Screenshots",
       "type": "exec",
-      "cmd": "qs ipc call snap toggle",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "qs ipc call snap toggle"
     },
     {
       "id": "snap-text",
@@ -610,10 +592,7 @@
       "desc": "Copy text from a region (OCR)",
       "category": "Screenshots",
       "type": "exec",
-      "cmd": "qs ipc call snap text",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "qs ipc call snap text"
     },
     {
       "id": "snap-color",
@@ -621,10 +600,7 @@
       "desc": "Pick a colour from the screen",
       "category": "Screenshots",
       "type": "exec",
-      "cmd": "qs ipc call snap color",
-      "opts": {
-        "locked": true
-      }
+      "cmd": "qs ipc call snap color"
     },
     {
       "id": "reload",

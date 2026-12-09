@@ -124,8 +124,9 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { loc
 
 -- Screen Capture
 hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
-hl.bind("Print",               hl.dsp.exec_cmd("sh -c 'grim -g \"$(slurp)\" - | swappy -f -'"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("sh -c 'grim - | swappy -f -'"))
+-- capture → saved + copied, notification with thumbnail: Copy image / Copy text (OCR) / Annotate (hypr/scripts/screenshot.py)
+hl.bind("Print",               hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/screenshot.py"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/screenshot.py screen"))
 -- Workspace overview, Alt-Tab style: hold Super, tap Tab / Shift+Tab, release Super to jump (hypr/overview/shell.qml)
 -- global shortcuts go straight to the running overview (no process start), so a quick Super tap isn't missed
 hl.bind(mainMod .. " + Tab",         hl.dsp.global("overview:next"))

@@ -49,6 +49,15 @@ This repo is my `~/.config`. I use it for three things:
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 
 ## Desktop stack
+> **Branch `lucid` (2026-12-09): Hyprland now runs the Lucid shell (github.com/Sn3akyy1/lucid), not Caelestia.**
+> Source: `~/.local/src/lucid` (tarball, no git; clone kept dropping), installed to `~/.config/quickshell` (iNiR's dir moved back to
+> `quickshell/inir`). `hypr/hyprland.lua` now loads Lucid's `hypr/modules/*` (dwindle layout); the old `hypr/config/*` and the
+> Caelestia notes below are no longer loaded (cleanup pending). Lucid Settings writes `hypr/lucid-*.lua` and `lucid/keybinds.json`
+> (binds live there: added Super+Q close, Super+Shift+arrows move, Super+Return kitty). Super+Shift+D = "comms" special with
+> Telegram/WhatsApp (Chrome app)/Discord (`hypr/lucid-specials.lua`). My additions in `modules/autostart.lua`: `chrome-theme.sh`
+> (now reads `~/.cache/lucid/colours.json`) and `gtk-lucid.sh` (gtk.css → `@import colors.css`, iNiR rewrites it in niri).
+> fish no longer paints colour sequences in Hyprland (kitty includes Lucid's `matugen-colors.conf`). A Lucid reinstall rewrites
+> `modules/autostart.lua`/`env.lua`: re-check. SDDM fingerprint login (Lucid PAM block) leaves the keyring locked: type the password.
 **Caelestia shell** (since 2026-12-08: bar, notifications, launcher, dashboard, sidebar, wallpaper + Material You colors; replaced waybar/mako/hyprpaper/fuzzel launcher).
 Started by `caelestia shell -d` in `hypr/config/autostart.lua`; restart detached: `caelestia shell -k; QT_QPA_PLATFORMTHEME=qt6ct setsid -f caelestia shell -d` (`-r` ties it to the terminal: closing it kills the shell), log `caelestia shell -l`, IPC list `caelestia shell -s`.
 Binds: Super+Space launcher, Super+A sidebar, Super+Shift+D dashboard, Super+Shift+Escape session menu, Super+I settings (Nexus). Wallpaper: `caelestia wallpaper -f <img>`.

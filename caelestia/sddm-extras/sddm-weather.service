@@ -1,8 +1,0 @@
-[Unit]
-Description=Fetch weather for the Caelestia SDDM login screen
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 -I /usr/local/bin/sddm-weather

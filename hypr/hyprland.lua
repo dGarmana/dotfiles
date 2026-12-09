@@ -46,3 +46,7 @@ require("modules.plugins")
 -------------------------------
 -- what Settings > Windows changes; anything required after this line wins
 require("modules.settings")
+-------------------------------
+---- USER OVERRIDES        ----
+-------------------------------
+require("hypr-user")

@@ -78,8 +78,9 @@ respawns it, leaving two instances that each get every shortcut), then the comma
 Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Caelestia on every colour change, untracked, its `terminal=foot` is unused) · grim + slurp + swappy · wpctl / playerctl / brightnessctl · `hypr/scripts/battery-notify.sh` (low-battery alerts at 20/10/5%, suspend at 3%; test with `BAT_TEST=4 BAT_TEST_STATUS=Discharging hypr/scripts/battery-notify.sh --once`).
 **One locker only: Caelestia's lock screen** (chosen 2026-12-08 for its look). Idle is handled by Caelestia too, in `general.idle` of
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
-so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is no longer started** (it would lock a second time); hyprlock + hypridle.conf
-stay as a fallback. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
+so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is not started with hypridle.conf** (it would lock a second time); hyprlock + hypridle.conf
+stay as a fallback. A second hypridle runs `hypr/hypridle-unlock.conf` (autostart): no listeners, only `on_unlock_cmd` =
+`hyprctl setcursor capitaine-cursors-light 24`, because the cursor was sometimes invisible after unlocking. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
 wedges fprintd (see the fingerprint note above). Password only, same as hyprlock had. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
 Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
 is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.

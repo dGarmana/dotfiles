@@ -44,7 +44,7 @@ This repo is my `~/.config`. I use it for three things:
 - Workspace keys: **Super+1..9/0 = workspace 1..10** (0 = Showcase), Super+Shift+N = move window there; Super+Alt+1/2/3 = focus
   monitor (`MONITOR1 = "eDP-1"` in variables.lua; 2/3 empty). External screens change per room (desk monitor, TV,
   projector), so none is named: a catch-all `hl.monitor({output = ""})` in monitors.lua = preferred mode, right of the laptop,
-  scale auto. **Super+Shift+P** toggles extend ↔ mirror-the-laptop (state in `~/.cache/hypr-present-mode`, survives reloads).
+  scale auto. **Super+Shift+P** toggles extend ↔ mirror-the-laptop (state in `$XDG_RUNTIME_DIR/hypr-present-mode`: survives reloads, resets at logout; notification on each toggle).
   `PRIMARY_MONITOR = ""` so Discord/games/gaming workspace follow the focused screen. Super+V (cliphist) copies only when something was picked (Esc used to wipe the clipboard).
 - Default apps live in `hypr/config/variables.lua` (kitty, dolphin, google-chrome-stable, gnome-calculator).
 

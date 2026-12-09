@@ -218,8 +218,13 @@ end)
 -- Presentation mode (Super+Shift+P; Super+P is the colour picker): toggle external screens between extend and mirror-the-laptop.
 -- monitors.lua reads the choice from the cache file on reload.
 hl.bind(mainMod .. " + SHIFT + P", function()
-    local path = (os.getenv("XDG_CACHE_HOME") or (os.getenv("HOME") .. "/.cache")) .. "/hypr-present-mode"
+    local path = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-present-mode"
     local f = io.open(path, "w")
-    if f then f:write(PRESENT_MIRROR and "extend" or "mirror"); f:close() end
+    if not f then return end
+    local mode = PRESENT_MIRROR and "extend" or "mirror"
+    f:write(mode); f:close()
     hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
+    local text = mode == "mirror" and "Mirroring the laptop on external screens" or "External screens extend the desktop"
+    hl.dispatch(hl.dsp.exec_cmd("gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications "
+        .. "--method org.freedesktop.Notifications.Notify Display 0 video-display 'Presentation mode' '" .. text .. "' '[]' '{}' 3000"))
 end)

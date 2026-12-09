@@ -12,7 +12,7 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
 - Located in **Indonesia**; internet tops out at ~1 MB/s (~8 Mbps). Mirrors (ranked 2026-11-10):
   CachyOS has no Indonesian mirrors, so Korean ones (krfoss) are fastest (~1 MB/s). For Arch, `mirror.citrahost.com`
   (Indonesia, 29 ms) was put first by hand in `/etc/pacman.d/mirrorlist`; re-add it after `cachyos-rate-mirrors`.
-- Active session at SDDM: **Hyprland (uwsm)** with Lucid's SDDM theme (`Current=lucid`). Legacy Caelestia and niri/iNiR configs are preserved on the `main` branch.
+- Active session at SDDM: **Hyprland (uwsm)** with Lucid's SDDM theme (`Current=lucid`). Legacy Caelestia and niri/iNiR configs are preserved on the `pre-lucid` tag (the `main` tip before this branch merged).
 - Login shell is **fish**; zsh is also configured (`~/.zshrc`, p10k wizard disabled).
   fish has `fish_features no-query-term` set (universal var) because the Claude app's terminal never answers fish's
   terminal query, which made every new tab hang 10 s and swallow the first typed command.

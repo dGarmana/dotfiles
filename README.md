@@ -35,7 +35,7 @@ CLAUDE.md        detailed notes, hardware fixes, and gotchas
 ## Reinstalling
 
 ```sh
-git clone -b lucid https://github.com/dGarmana/dotfiles ~/.config.new
+git clone https://github.com/dGarmana/dotfiles ~/.config.new
 ~/.config.new/bootstrap.sh --dry-run    # preview
 ~/.config.new/bootstrap.sh              # packages, Lucid v1.21.2, hardware fixes, hooks
 ```

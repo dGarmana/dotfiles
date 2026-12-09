@@ -17,7 +17,7 @@
          enabled: GlobalConfig.lock.enableFprint
          maxTries: GlobalConfig.lock.maxFprintTries
          onAvailProcExited: root.restartFprint()
-@@ -186,6 +186,114 @@
+@@ -186,6 +186,131 @@
          target: GlobalConfig.lock
      }
  
@@ -32,10 +32,11 @@
 +        property int errorTries
 +        property int state
 +        property double lastRecover
++        property bool stopping
++        property string message
 +        readonly property bool canAttempt: available && enabled && root.lock.secure && tries < maxTries
 +
 +        readonly property bool active: fproc.running
-+        readonly property string message: ""
 +
 +        signal availProcExited(code: int)
 +
@@ -44,14 +45,19 @@
 +        }
 +
 +        function start(): void {
-+            if (!fproc.running)
++            // still shutting down after a SIGTERM: onExited sees `stopping` and restarts
++            if (!fproc.running) {
++                stopping = false;
 +                fproc.running = true;
++            }
 +        }
 +
 +        function abort(): void {
 +            fretry.stop();
-+            if (fproc.running)
++            if (fproc.running) {
++                stopping = true;
 +                fproc.signal(15);
++            }
 +        }
 +
 +        function reset(): void {
@@ -75,8 +81,15 @@
 +            onExited: code => { // qmllint disable signal-handler-parameters
 +                if (code === 0)
 +                    return root.lock.unlock();
-+                if (code === 1 || !fctx.canAttempt)
++                // 1 = stopped by our SIGTERM; any other exit (incl. a Python crash = 1) retries
++                const stopped = fctx.stopping;
++                fctx.stopping = false;
++                if (!fctx.canAttempt)
 +                    return;
++                if (stopped) {
++                    fretry.restart(); // relock while the old helper was shutting down
++                    return;
++                }
 +                if (code === 4) {
 +                    fctx.available = false;
 +                    return;
@@ -84,11 +97,12 @@
 +                fctx.errorTries++;
 +                if (code === 3 || fctx.errorTries >= 3)
 +                    fctx.recover();
-+                if (fctx.errorTries < 10) {
-+                    fctx.state = Pam.Error;
++                fctx.message = "fingerprint helper exited with code " + code;
++                fctx.state = Pam.Error;
++                root.flashMsg();
++                fstateReset.restart();
++                if (fctx.errorTries < 10)
 +                    fretry.restart();
-+                    fstateReset.restart();
-+                }
 +            }
 +        }
 +
@@ -109,6 +123,9 @@
 +            onTriggered: {
 +                if (fctx.state !== Pam.MaxTries)
 +                    fctx.state = Pam.None;
++                fctx.errorTries = 0;
++                if (fctx.canAttempt && !fproc.running)
++                    fctx.start();
 +            }
 +        }
 +

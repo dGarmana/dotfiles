@@ -82,7 +82,7 @@ so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is not sta
 stay as a fallback. A second hypridle runs `hypr/hypridle-unlock.conf` (autostart): no listeners, only `on_unlock_cmd` =
 `hyprctl setcursor $(set-cursor.sh --get)`, because the cursor was sometimes invisible after unlocking. Fingerprint unlock works (`lock.enableFprint: true`) through `lock-fprint-helper.patch`: stock used `PamContext.abort()`, which
 wedges fprintd (see the fingerprint note above), so the patch runs `inir-patches/fprint-verify.py` instead (SIGTERM to stop; exit 3 or
-3 errors in a row → `fprintd-recover.service`). If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
+3 errors in a row → `fprintd-recover.service`). No try limit: the helper keeps scanning after a wrong finger, so `maxFprintTries` is unused. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
 Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
 is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.
 Starship: `starship.toml` uses `palette = "ii"`, whose `[palettes.ii]` block iNiR rewrites (niri). In Hyprland `config.fish` sets

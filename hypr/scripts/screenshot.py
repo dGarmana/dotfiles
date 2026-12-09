@@ -21,25 +21,38 @@ DIR = os.path.expanduser("~/Pictures/Screenshots")
 WAIT_MS = 10 * 60 * 1000
 
 
+def reserve_path() -> str:
+    """A unique file per capture: millisecond name, created with O_EXCL so two captures can never share it."""
+    stamp = time.strftime("screenshot-%Y%m%d-%H%M%S") + f"-{int(time.time() * 1000) % 1000:03d}"
+    for n in range(100):
+        path = os.path.join(DIR, stamp + (f"-{n}" if n else "") + ".png")
+        try:
+            os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644))
+            return path
+        except FileExistsError:
+            continue
+    raise SystemExit("no free screenshot filename")
+
+
 def main() -> int:
     full = len(sys.argv) > 1 and sys.argv[1] == "screen"
     os.makedirs(DIR, exist_ok=True)
-    path = os.path.join(DIR, time.strftime("screenshot-%Y%m%d-%H%M%S.png"))
-
     cmd = ["grim"]
     if not full:
         sel = subprocess.run(["slurp"], capture_output=True, text=True)
         if sel.returncode != 0:  # Esc = cancel quietly
             return 0
         cmd += ["-g", sel.stdout.strip()]
+    path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
     if subprocess.run(cmd + [path]).returncode != 0:
+        os.unlink(path)
         return 1
 
-    def copy_image():
+    def copy_image() -> bool:
         with open(path, "rb") as f:
-            subprocess.run(["wl-copy", "--type", "image/png"], stdin=f)
+            return subprocess.run(["wl-copy", "--type", "image/png"], stdin=f).returncode == 0
 
-    copy_image()
+    title = "Screenshot copied" if copy_image() else "Screenshot saved · clipboard copy failed"
 
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
     actions = ["copy-image", "Copy image", "copy-text", "Copy text", "annotate", "Annotate"]
@@ -47,7 +60,7 @@ def main() -> int:
     nid = bus.call_sync(
         "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
         "Notify",
-        GLib.Variant("(susssasa{sv}i)", ("Screenshot", 0, "camera-photo", "Screenshot copied",
+        GLib.Variant("(susssasa{sv}i)", ("Screenshot", 0, "camera-photo", title,
                                          os.path.basename(path), actions, hints, 8000)),
         GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, -1, None,
     ).unpack()[0]

@@ -30,3 +30,5 @@ json.dump({snake(k): "#" + v.lstrip("#") for k, v in s["colours"].items()}, open
 json.dump({"mode": s.get("mode", "dark")}, open(sys.argv[2] + "/theme-meta.json", "w"))
 PY
 XDG_STATE_HOME="$tmp" "$inir_writer"
+# Papirus folder icons in the same accent (user-dir overrides, no root): hypr/scripts/folder-colors.py
+python3 -I "$(dirname "$0")/folder-colors.py" || echo "app-theme: folder-colors failed" >&2

@@ -3,7 +3,10 @@
 # resume, keeps it out of USB runtime autosuspend, and adds a recover unit.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
-user=${SUDO_USER:-$(id -un)}
+user=${SUDO_USER:-}
+case "$user" in
+    ''|*[!A-Za-z0-9._-]*) echo "run it as: sudo sh fprint-fix/install.sh (from your desktop user)" >&2; exit 1 ;;
+esac
 
 # 1. /usr/local/bin/fprint-reset
 cat <<'EOF' > /usr/local/bin/fprint-reset

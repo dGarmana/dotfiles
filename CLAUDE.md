@@ -64,6 +64,9 @@ Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its system
 Caelestia notification with the thumbnail and Image (copy again) / Text (`ocr.sh --file`, same capture) / Edit (swappy); labels kept short because Caelestia's sidebar row scrolls longer ones off; listens 10 min.
 **Drop-down terminal** (Super+` / grave): kitty `--class dropterm`, floated top half in `special:term` (rule in windowrules.lua);
 first press launches it, later presses `toggle_special("term")`; the shell stays alive while hidden.
+**Shortcut cheat sheet** (Super+/, `hypr/overview/CheatSheet.qml`, in the overview's qs instance): reads `hyprctl binds -j` on open and
+lists every bind that has `description = "Group: Action"` (binds.lua), merged per description; gestures are hard-coded there (sync with inputs.lua).
+New binds need a description to show up.
 **Workspace overview** (`hypr/overview/shell.qml`, own Quickshell instance `qs -p ~/.config/hypr/overview -d` from autostart; hyprexpo was
 dropped from hyprland-plugins in 2026-05): live thumbnails per workspace in Caelestia colours. Super+Tab = cycle workspaces (hold Super, tap Tab /
 Shift+Tab or arrows, release Super to jump; last tile "+" = new workspace; pinned workspaces (`pins` in shell.qml, also persistent in Hyprland) always show with a label, e.g. 10 "Showcase"; focused monitor only; IPC `next`/`prev`). While open, Hyprland is

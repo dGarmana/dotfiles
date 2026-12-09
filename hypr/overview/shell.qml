@@ -136,6 +136,9 @@ ShellRoot {
     GlobalShortcut { appid: "overview"; name: "commit"; onPressed: root.commit() }
     GlobalShortcut { appid: "overview"; name: "close";  onPressed: root.close() }
     GlobalShortcut { appid: "overview"; name: "release"; onReleased: if (root.open && root.holding) root.commit() }
+    // Keyboard shortcut cheat sheet (CheatSheet.qml), Super+/
+    CheatSheet { id: cheat; theme: root }
+    GlobalShortcut { appid: "overview"; name: "cheatsheet"; onPressed: { root.close(); cheat.toggle() } }
     GlobalShortcut { appid: "overview"; name: "toggle"; onPressed: root.open ? root.close() : (root.holding = false, root.show()) }
 
     IpcHandler {

@@ -9,7 +9,7 @@
  import Caelestia.Components
  import Caelestia.Config
  import Caelestia.I18n
-@@ -16,6 +18,59 @@
+@@ -16,6 +18,72 @@
  
      title: Tr.tr("Wallpaper & style")
  
@@ -19,9 +19,15 @@
 +    property int cursorSize: 24
 +    property list<string> cursorThemes
 +
++    property var cursorPending: null // latest choice made while the script was still running
++
 +    function setCursor(theme: string, size: int): void {
 +        cursorTheme = theme;
 +        cursorSize = size;
++        if (cursorSet.running) {
++            cursorPending = [theme, size];
++            return;
++        }
 +        cursorSet.command = [cursorScript, theme, String(size)];
 +        cursorSet.running = true;
 +    }
@@ -49,6 +55,13 @@
 +
 +    Process {
 +        id: cursorSet
++
++        onExited: {
++            const p = root.cursorPending;
++            root.cursorPending = null;
++            if (p)
++                root.setCursor(p[0], p[1]);
++        }
 +    }
 +
 +    Variants {
@@ -69,7 +82,7 @@
      ColumnLayout {
          anchors.horizontalCenter: parent.horizontalCenter
          anchors.top: parent.top
-@@ -196,5 +251,31 @@
+@@ -196,5 +264,31 @@
              checked: !Colours.light
              onToggled: Colours.setMode(checked ? "dark" : "light")
          }

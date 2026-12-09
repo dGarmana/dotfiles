@@ -80,7 +80,7 @@ Kept: cliphist (Super+V via fuzzel; `fuzzel/fuzzel.ini` is fully rewritten by Ca
 `caelestia/shell.json`: lock at 300 s, dpms off at 600 s, `lockBeforeSleep: true` (stock had a suspend-then-hibernate step; no hibernation here,
 so it was dropped). Super+L = `caelestia shell lock lock`. **hypridle is not started with hypridle.conf** (it would lock a second time); hyprlock + hypridle.conf
 stay as a fallback. A second hypridle runs `hypr/hypridle-unlock.conf` (autostart): no listeners, only `on_unlock_cmd` =
-`hyprctl setcursor capitaine-cursors-light 24`, because the cursor was sometimes invisible after unlocking. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
+`hyprctl setcursor $(set-cursor.sh --get)`, because the cursor was sometimes invisible after unlocking. **`lock.enableFprint: false`**: Caelestia's lock calls `PamContext.abort()` on the fingerprint scan on every unlock, which
 wedges fprintd (see the fingerprint note above). Password only, same as hyprlock had. If fprintd is wedged anyway: `systemctl start fprintd-recover.service`.
 Terminal colors: `fish/config.fish` (written by iNiR) cats Caelestia's `~/.local/state/caelestia/sequences.txt` when `$XDG_CURRENT_DESKTOP`
 is Hyprland, else iNiR's `~/.local/state/quickshell/user/generated/terminal/sequences.txt`. `inir update` may reset config.fish; re-apply if kitty shows iNiR colors in Hyprland.
@@ -126,7 +126,8 @@ to put iNiR's colours back. Dolphin needs `[UiSettings] ColorScheme=Darkly` in `
 empty falls back to a light scheme). Qt apps pick up new colours on restart.
 Cursor: `capitaine-cursors-light` 24 everywhere. **Change it only with `hypr/scripts/set-cursor.sh <theme> [size]`** (or Caelestia
 settings → Wallpaper & style → Cursor, `nexus-cursor.patch`): it rewrites uwsm/env, environment.d/cursor.conf, GTK 3/4 settings.ini,
-~/.icons/default + ~/.local/share/icons/default, niri's 10-input-and-cursor.kdl and hypridle-unlock.conf, then applies it live.
+~/.icons/default + ~/.local/share/icons/default and niri's 10-input-and-cursor.kdl (iNiR may reset it on update), then applies it live;
+hypridle-unlock.conf reads it with `--get` at unlock (hypridle never reloads its config).
 Caelestia settings: `~/.config/caelestia/shell.json` (weather/sensor units set to Celsius; "Auto" follows the en_US locale = °F). GUI: `caelestia shell nexus open`.
 **Font clash (fixed 2026-12-08):** iNiR's stripped Google Sans Flex (`~/.local/share/fonts/inir/google-sans-flex/`, no width axis) made Caelestia's
 bar clock show the hour as `; :`. Its symlink was moved to `~/inir-backup/GoogleSansFlex.ttf.symlink-disabled` and Caelestia's full variable font

@@ -3,7 +3,8 @@
 # reader has its own copy:
 #   uwsm/env (Hyprland + apps), environment.d/cursor.conf (systemd user services, niri), GTK 3/4 settings.ini,
 #   ~/.icons/default + ~/.local/share/icons/default (X/XWayland fallback), niri config.d/10-input-and-cursor.kdl
-#   (iNiR's file; it holds the cursor block), hypr/hypridle-unlock.conf (cursor reset after unlock), gsettings.
+#   (iNiR's file; it holds the cursor block; `inir update` may reset it), gsettings. hypr/hypridle-unlock.conf reads
+#   the result with --get at unlock time, so it is not edited here (hypridle can't reload its config).
 # Usage: set-cursor.sh <theme> [size]   ·   set-cursor.sh --list   ·   set-cursor.sh --get
 # Also used by the Caelestia settings page (Wallpaper & style → Cursor), via caelestia/shell-patches.
 set -eu
@@ -24,12 +25,23 @@ esac
 
 theme=$1
 size=${2:-$(. "$C/environment.d/cursor.conf"; echo "$XCURSOR_SIZE")}
-themes | grep -qx -- "$theme" || { echo "set-cursor: no cursor theme named '$theme' (see --list)" >&2; exit 1; }
+# names go into sed replacements and unquoted env files: only plain folder names
+case $theme in *[!A-Za-z0-9._-]*|"") echo "set-cursor: unsupported theme name '$theme'" >&2; exit 1 ;; esac
+themes | grep -Fxq -- "$theme" || { echo "set-cursor: no cursor theme named '$theme' (see --list)" >&2; exit 1; }
 case $size in ''|*[!0-9]*) echo "set-cursor: size must be a number" >&2; exit 1 ;; esac
 [ "$size" -ge 8 ] && [ "$size" -le 128 ] || { echo "set-cursor: size must be 8-128" >&2; exit 1; }
 
-# sed -i only where the file exists; values are checked above, so they can't break the sed expressions
-ed() { f=$1; shift; [ -f "$f" ] && sed -i "$@" "$f" || true; }
+# sed -i where the file exists (name/size are restricted above, so they can't break the expressions);
+# warn when a file's layout changed and nothing matched, instead of claiming success
+warned=0
+ed() {
+    f=$1; shift
+    [ -f "$f" ] || return 0
+    before=$(cksum < "$f"); sed -i "$@" "$f"
+    if [ "$before" = "$(cksum < "$f")" ] && ! grep -Fq -- "$theme" "$f"; then
+        echo "set-cursor: nothing matched in $f (layout changed?)" >&2; warned=1
+    fi
+}
 
 ed "$C/uwsm/env" -e "s|^export HYPRCURSOR_THEME=.*|export HYPRCURSOR_THEME=\"$theme\"|" \
     -e "s|^export HYPRCURSOR_SIZE=.*|export HYPRCURSOR_SIZE=$size|" \
@@ -45,7 +57,6 @@ for d in "$HOME/.icons/default" "$HOME/.local/share/icons/default"; do
 done
 ed "$C/niri/config.d/10-input-and-cursor.kdl" -e "s|^\(\s*xcursor-theme\) .*|\1 \"$theme\"|" \
     -e "s|^\(\s*xcursor-size\) .*|\1 $size|"
-ed "$C/hypr/hypridle-unlock.conf" -e "s|hyprctl setcursor [^ ]* [0-9]*|hyprctl setcursor $theme $size|"
 
 # live
 command -v gsettings >/dev/null && {
@@ -56,4 +67,5 @@ case "${XDG_CURRENT_DESKTOP:-}" in
     *Hyprland*) hyprctl setcursor "$theme" "$size" >/dev/null ;;
     *niri*) : ;;   # niri reloads its config on change
 esac
+[ $warned = 0 ] || exit 2
 echo "cursor: $theme $size (apps started before this keep the old one until restarted)"

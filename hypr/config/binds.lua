@@ -214,3 +214,12 @@ hl.bind(mainMod .. " + grave", function()
     droptermLaunched = os.time()
     hl.dispatch(hl.dsp.exec_cmd("kitty --class dropterm"))
 end)
+
+-- Presentation mode (Super+Shift+P; Super+P is the colour picker): toggle external screens between extend and mirror-the-laptop.
+-- monitors.lua reads the choice from the cache file on reload.
+hl.bind(mainMod .. " + SHIFT + P", function()
+    local path = (os.getenv("XDG_CACHE_HOME") or (os.getenv("HOME") .. "/.cache")) .. "/hypr-present-mode"
+    local f = io.open(path, "w")
+    if f then f:write(PRESENT_MIRROR and "extend" or "mirror"); f:close() end
+    hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
+end)

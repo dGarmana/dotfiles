@@ -13,3 +13,18 @@ hl.monitor({
     position  = "auto",
     scale     = "1",
 })
+
+-- Any other screen (office desk monitor, meeting-room TV, projector): no names, so every room just works.
+-- Best mode, right of the laptop, scale picked by Hyprland (a 4K TV gets readable text, a 1080p projector stays 1x).
+-- Presentation mode (Super+Shift+P, binds.lua) mirrors the laptop onto it instead; the choice lives in a cache file so a
+-- `hyprctl reload` (Caelestia runs one on every colour change) doesn't drop it.
+local f = io.open((os.getenv("XDG_CACHE_HOME") or (os.getenv("HOME") .. "/.cache")) .. "/hypr-present-mode", "r")
+PRESENT_MIRROR = f ~= nil and f:read("l") == "mirror"
+if f then f:close() end
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto-right",
+    scale    = "auto",
+    mirror   = PRESENT_MIRROR and MONITOR1 or nil,
+})

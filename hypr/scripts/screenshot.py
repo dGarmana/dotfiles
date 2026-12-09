@@ -22,6 +22,16 @@ DIR = os.path.expanduser("~/Pictures/Screenshots")
 WAIT_MS = 10 * 60 * 1000
 
 
+def wait_for_layer(namespace: str, timeout: float = 1.0) -> None:
+    """Wait until a layer surface with this namespace is mapped (hyprctl layers), at most `timeout` seconds."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        out = subprocess.run(["hyprctl", "layers", "-j"], capture_output=True, text=True).stdout
+        if f'"namespace": "{namespace}"' in out:
+            return
+        time.sleep(0.03)
+
+
 def reserve_path() -> str:
     """A unique file per capture: millisecond name, created with O_EXCL so two captures can never share it."""
     stamp = time.strftime("screenshot-%Y%m%d-%H%M%S") + f"-{int(time.time() * 1000) % 1000:03d}"
@@ -42,8 +52,13 @@ def main() -> int:
     if not full:
         # Freeze frame: hyprpicker -r -z shows a still of the screen as an overlay, so tooltips, menus and video
         # frames hold still while the region is dragged; grim then captures that still. Killed right after.
-        freeze = subprocess.Popen(["hyprpicker", "-r", "-z"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(0.15)  # let the still appear before slurp draws over it
+        # -d: no colour-preview circle at the cursor (it would end up in the capture).
+        try:
+            freeze = subprocess.Popen(["hyprpicker", "-r", "-z", "-d"], stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL, start_new_session=True)
+            wait_for_layer("hyprpicker")  # slurp must open on top of the still, not under it
+        except OSError:  # hyprpicker missing: capture unfrozen rather than not at all
+            freeze = None
         try:
             sel = subprocess.run(["slurp"], capture_output=True, text=True)
             if sel.returncode != 0:  # Esc = cancel quietly
@@ -52,7 +67,8 @@ def main() -> int:
             path = reserve_path()  # after the selection, so a cancelled slurp leaves nothing behind
             ok = subprocess.run(cmd + [path]).returncode == 0
         finally:
-            freeze.terminate()
+            if freeze:
+                freeze.terminate()
     else:
         path = reserve_path()
         ok = subprocess.run(cmd + [path]).returncode == 0

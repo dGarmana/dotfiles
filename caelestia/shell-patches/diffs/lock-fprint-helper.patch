@@ -1,0 +1,151 @@
+--- a/modules/lock/Pam.qml
++++ b/modules/lock/Pam.qml
+@@ -122,12 +122,12 @@
+         }
+     }
+ 
+-    ManualPamContext {
++    // Local patch: fingerprint via ~/.config/inir-patches/fprint-verify.py instead of
++    // PamContext. PamContext.abort() kills pam_fprintd mid-scan, which wedges the Elan
++    // sensor; the helper always does VerifyStop + Release on SIGTERM.
++    FprintHelper {
+         id: fprint
+ 
+-        config: "fprint"
+-        availCommand: ["sh", "-c", "fprintd-list $USER"]
+-        retryOnFail: true
+         enabled: GlobalConfig.lock.enableFprint
+         maxTries: GlobalConfig.lock.maxFprintTries
+         onAvailProcExited: root.restartFprint()
+@@ -186,6 +186,131 @@
+         target: GlobalConfig.lock
+     }
+ 
++    component FprintHelper: Scope {
++        id: fctx
++
++        required property bool enabled
++        required property int maxTries
++
++        property bool available
++        property int tries
++        property int errorTries
++        property int state
++        property double lastRecover
++        property bool stopping
++        property string message
++        readonly property bool canAttempt: available && enabled && root.lock.secure && tries < maxTries
++
++        readonly property bool active: fproc.running
++
++        signal availProcExited(code: int)
++
++        function checkAvailable(): void {
++            favail.running = true;
++        }
++
++        function start(): void {
++            // still shutting down after a SIGTERM: onExited sees `stopping` and restarts
++            if (!fproc.running) {
++                stopping = false;
++                fproc.running = true;
++            }
++        }
++
++        function abort(): void {
++            fretry.stop();
++            if (fproc.running) {
++                stopping = true;
++                fproc.signal(15);
++            }
++        }
++
++        function reset(): void {
++            tries = 0;
++            errorTries = 0;
++            state = Pam.None;
++        }
++
++        function recover(): void {
++            const now = Date.now();
++            if (now - lastRecover < 30000)
++                return;
++            lastRecover = now;
++            frecover.running = true;
++        }
++
++        Process {
++            id: fproc
++
++            command: ["/usr/bin/python3", "-I", Quickshell.env("HOME") + "/.config/inir-patches/fprint-verify.py"]
++            onExited: code => { // qmllint disable signal-handler-parameters
++                if (code === 0)
++                    return root.lock.unlock();
++                // 1 = stopped by our SIGTERM; any other exit (incl. a Python crash = 1) retries
++                const stopped = fctx.stopping;
++                fctx.stopping = false;
++                if (!fctx.canAttempt)
++                    return;
++                if (stopped) {
++                    fretry.restart(); // relock while the old helper was shutting down
++                    return;
++                }
++                if (code === 4) {
++                    fctx.available = false;
++                    return;
++                }
++                fctx.errorTries++;
++                if (code === 3 || fctx.errorTries >= 3)
++                    fctx.recover();
++                fctx.message = "fingerprint helper exited with code " + code;
++                fctx.state = Pam.Error;
++                root.flashMsg();
++                fstateReset.restart();
++                if (fctx.errorTries < 10)
++                    fretry.restart();
++            }
++        }
++
++        Timer {
++            id: fretry
++
++            interval: 2000
++            onTriggered: {
++                if (fctx.canAttempt)
++                    fctx.start();
++            }
++        }
++
++        Timer {
++            id: fstateReset
++
++            interval: 4000
++            onTriggered: {
++                if (fctx.state !== Pam.MaxTries)
++                    fctx.state = Pam.None;
++                fctx.errorTries = 0;
++                if (fctx.canAttempt && !fproc.running)
++                    fctx.start();
++            }
++        }
++
++        Process {
++            id: frecover
++
++            command: ["systemctl", "start", "--no-ask-password", "fprintd-recover.service"]
++        }
++
++        Process {
++            id: favail
++
++            command: ["sh", "-c", "fprintd-list \"$USER\""]
++            onExited: code => { // qmllint disable signal-handler-parameters
++                fctx.available = code === 0;
++                fctx.availProcExited(code);
++            }
++        }
++    }
++
+     component ManualPamContext: Scope {
+         id: ctx
+ 

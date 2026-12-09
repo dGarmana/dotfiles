@@ -207,6 +207,7 @@ To go back to waybar: `git revert` the "switch to Caelestia shell" commit (later
   `autostart/nm-applet.desktop` only. Wallpapers (`~/Pictures/Wallpapers`) are not in git.
   Root-side installs are reproducible from this repo: `caelestia/shell-patches/install.sh`, `caelestia/sddm-extras/install.sh`
   (the SDDM sudoers rule + theme come from the steps in the "Login screen (SDDM)" note).
+  **New machine: `bootstrap.sh`** (repo root) runs all of this in order and prints the manual checklist; `--dry-run` to preview.
 
 ## Caelestia shell customisations (2026-12-08)
 The shell runs from the system install `/etc/xdg/quickshell/caelestia` (no user copy in `~/.config/quickshell/caelestia`: a copy there

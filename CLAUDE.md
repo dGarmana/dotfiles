@@ -57,7 +57,7 @@ Polkit agent: `hyprpolkitagent` (started from autostart.lua only, NOT its system
 `OCR_LANG=` overrides) → wl-copy, notification via gdbus.
 **Workspace overview** (`hypr/overview/shell.qml`, own Quickshell instance `qs -p ~/.config/hypr/overview -d` from autostart; hyprexpo was
 dropped from hyprland-plugins in 2026-05): live thumbnails per workspace in Caelestia colours. Super+Tab = cycle workspaces (hold Super, tap Tab /
-Shift+Tab or arrows, release Super to jump; last tile "+" = new workspace; focused monitor only; IPC `next`/`prev`). While open, Hyprland is
+Shift+Tab or arrows, release Super to jump; last tile "+" = new workspace; pinned workspaces (`pins` in shell.qml, also persistent in Hyprland) always show with a label, e.g. 10 "Showcase"; focused monitor only; IPC `next`/`prev`). While open, Hyprland is
 in the `overview` submap (binds.lua), so arrows/Super+arrows never reach windows; Esc always resets it. Super release is a submap
 `release` bind → `overview:release`, 4-finger pinch in = browse (`toggle`). Input via HyprlandFocusGrab.
 Off-screen scrolling columns aren't rendered by Hyprland, so tiles show the visible screen only. Restart: `kill` its qs PID (NOT `qs ... kill`: with the global shortcuts it crashes on teardown and Quickshell's crash handler

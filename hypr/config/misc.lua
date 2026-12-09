@@ -51,4 +51,5 @@ hl.layout.register("grid", {
         end
     end,
 })
-hl.workspace_rule({ workspace = "10", layout = "lua:grid" })
+-- persistent: workspace 10 survives with no windows, so the overview's pinned "Showcase" tile (hypr/overview, `pins`) always has a target
+hl.workspace_rule({ workspace = "10", layout = "lua:grid", persistent = true })

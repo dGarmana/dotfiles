@@ -55,15 +55,18 @@ ShellRoot {
             const w = t.lastIpcObject?.workspace
             if (w?.id > 0 && monitorOf(w.id) === monitor) ids.add(w.id)
         }
-        for (const id in pins) if (monitorOf(+id) === monitor || monitorOf(+id) === "") ids.add(+id)
         const cur = Hyprland.focusedWorkspace?.id
         if (cur > 0) ids.add(cur)
-        // one empty workspace after the last, like GNOME / macOS "+"
-        // "+" = the first id after this monitor's last that no other monitor is using
-        let next = (ids.size ? Math.max(...ids) : 0) + 1
-        while (Hyprland.workspaces.values.some(w => w.id === next)) next++
-        ids.add(next)
-        return [...ids].sort((a, b) => a - b)
+        // "+" (like GNOME / macOS): the first id after the occupied/current ones that is free to use. Pinned ids
+        // don't count, so the Showcase 10 (empty or not) doesn't push it to 11. Skipped: pinned ids, ids with windows, and ids
+        // living on another monitor (empty persistent ones here, like 2 and 3, are fine to reuse).
+        const taken = id => pins[id] !== undefined || windowsOn(id).length > 0
+                            || (monitorOf(id) !== "" && monitorOf(id) !== monitor)
+        const unpinned = [...ids].filter(id => pins[id] === undefined)   // pins never set where "+" starts
+        let next = (unpinned.length ? Math.max(...unpinned) : 0) + 1
+        while (taken(next)) next++
+        for (const id in pins) if (monitorOf(+id) === monitor || monitorOf(+id) === "") ids.add(+id)
+        return [...[...ids].sort((a, b) => a - b), next]   // "+" always last
     }
     function windowsOn(wsId) {
         return Hyprland.toplevels.values.filter(t => t.lastIpcObject?.workspace?.id === wsId && t.lastIpcObject?.mapped !== false)

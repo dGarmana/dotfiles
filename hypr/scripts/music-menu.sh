@@ -22,6 +22,10 @@ if [ -f "$state/pid" ]; then
     rm -f "$state/pid"
 fi
 
+notify() {
+    hyprctl eval "hl.notification.create({ text = \"Music menu: $1\", timeout = 5000 })" >/dev/null
+}
+
 active_special() {
     monitors=$(hyprctl monitors -j) || return 1
     printf '%s\n' "$monitors" | jq -er 'first(.[] | select(.focused)) | .specialWorkspace.name // ""'
@@ -64,6 +68,11 @@ if [ -n "$windows" ]; then
     exit $?
 fi
 
+if ! command -v fuzzel >/dev/null 2>&1; then
+    notify 'Install fuzzel to pick a music app.'
+    exit 1
+fi
+
 # Only override the palette when every requested Lucid colour is valid.
 set --
 if palette=$(jq -er '
@@ -98,7 +107,16 @@ flock 9 || exit 1
 read -r owner pending < "$state/pid"
 read -r choice < "$state/choice"
 rm -f "$state/pid" "$state/choice"
-[ "$result" -eq 0 ] && [ "$pending" = "$menu" ] || exit 0
+# A second press clears the pending PID. Fuzzel uses status 2 for cancellation.
+[ "$pending" = "$menu" ] || exit 0
+case $result in
+    0) ;;
+    2) exit 0 ;;
+    *)
+        notify "Fuzzel failed (exit status $result)."
+        exit "$result"
+        ;;
+esac
 case $choice in
     'YouTube Music') app=$youtube ;;
     'Apple Music') app=$apple ;;
@@ -115,3 +133,5 @@ for second in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     fi
     [ "$second" -eq 20 ] || sleep 1
 done
+notify "$choice did not open a window."
+exit 1

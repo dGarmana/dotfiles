@@ -37,9 +37,9 @@ cd "$CFG"
 # ── 2. packages ──────────────────────────────────────────────────────────────
 step "packages (pkglist/)"
 command -v paru >/dev/null || run sudo pacman -S --needed paru
-# Legacy main-branch packages (Caelestia shell, niri, waybar, fuzzel, mako) and local
+# Legacy main-branch packages (Caelestia shell, niri, waybar, mako) and local
 # ones paru can't fetch are skipped on a fresh Lucid install.
-legacy='^(caelestia-|inir-|ai\.storyteller\.|niri$|niri-|waybar$|mako$|fuzzel$)'
+legacy='^(caelestia-|inir-|ai\.storyteller\.|niri$|niri-|waybar$|mako$)'
 grep -vE "$legacy" pkglist/native.txt > "${TMPDIR:-/tmp}/native.txt"
 run sudo pacman -S --needed - < "${TMPDIR:-/tmp}/native.txt"
 grep -vE "$legacy" pkglist/foreign.txt > "${TMPDIR:-/tmp}/foreign.txt"

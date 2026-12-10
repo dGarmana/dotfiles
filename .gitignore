@@ -41,3 +41,5 @@
 /hypr/colors.conf
 /kitty/matugen-colors.conf
 /kitty/lucid-glass.conf
+# python bytecode
+__pycache__/

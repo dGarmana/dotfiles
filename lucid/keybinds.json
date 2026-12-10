@@ -125,12 +125,12 @@
       "lua": "hl.dsp.window.close()"
     },
     {
-      "id": "exit",
-      "keys": "SUPER + M",
-      "desc": "Exit Hyprland",
+      "id": "lock-super",
+      "keys": "SUPER + L",
+      "desc": "Lock screen",
       "category": "Windows",
       "type": "exec",
-      "cmd": "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
+      "cmd": "qs ipc call lock lock"
     },
     {
       "id": "files",

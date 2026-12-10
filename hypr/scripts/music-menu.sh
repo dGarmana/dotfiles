@@ -68,36 +68,8 @@ if [ -n "$windows" ]; then
     exit $?
 fi
 
-if ! command -v fuzzel >/dev/null 2>&1; then
-    notify 'Install fuzzel to pick a music app.'
-    exit 1
-fi
-
-# Only override the palette when every requested Lucid colour is valid.
-set --
-if palette=$(jq -er '
-    def colour($role):
-        .colors[$role].default.color
-        | if type == "string" and test("^#[0-9a-fA-F]{6}$")
-          then ltrimstr("#") + "ff" else error("invalid colour") end;
-    "--background-color=" + colour("surface"),
-    "--text-color=" + colour("on_surface"),
-    "--prompt-color=" + colour("primary"),
-    "--selection-color=" + colour("primary"),
-    "--selection-text-color=" + colour("on_primary"),
-    "--border-color=" + colour("outline")
-' "$HOME/.cache/lucid/colours.json" 2>/dev/null); then
-    # The validated options contain only fixed names and hex digits.
-    set -- $palette
-fi
-
-# On-demand focus lets Hyprland receive the key again while fuzzel is up.
-fuzzel --dmenu --only-match --no-icons --lines=2 --width=18 --prompt='Music: ' \
-    --keyboard-focus=on-demand --override=main.match-counter=no "$@" \
-    > "$state/choice" 9>&- <<EOF &
-YouTube Music
-Apple Music
-EOF
+# The picker is a small Quickshell dialog that answers with its exit status.
+qs -p "$HOME/.config/hypr/music-menu" >"$state/log" 2>&1 9>&- &
 menu=$!
 printf '%s %s\n' "$$" "$menu" > "$state/pid"
 flock -u 9
@@ -105,22 +77,17 @@ wait "$menu"
 result=$?
 flock 9 || exit 1
 read -r owner pending < "$state/pid"
-read -r choice < "$state/choice"
-rm -f "$state/pid" "$state/choice"
-# A second press clears the pending PID. Fuzzel uses status 2 for cancellation.
+rm -f "$state/pid"
+# A second press clears the pending PID.
 [ "$pending" = "$menu" ] || exit 0
 case $result in
-    0) ;;
-    2) exit 0 ;;
+    10) app=$youtube choice='YouTube Music' ;;
+    11) app=$apple choice='Apple Music' ;;
+    2) exit 0 ;;    # cancelled
     *)
-        notify "Fuzzel failed (exit status $result)."
-        exit "$result"
+        notify "The menu failed (exit status $result)."
+        exit 1
         ;;
-esac
-case $choice in
-    'YouTube Music') app=$youtube ;;
-    'Apple Music') app=$apple ;;
-    *) exit 0 ;;
 esac
 
 # Keep the lock through startup, but let uwsm run independently of it.

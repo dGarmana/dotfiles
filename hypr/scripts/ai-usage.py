@@ -18,7 +18,7 @@ from rich.text import Text
 
 REFRESH = 60
 TOKSCALE = os.path.expanduser("~/.local/share/tokscale/node_modules/.bin/tokscale")
-THEME = os.path.expanduser("~/.config/btop/themes/caelestia.theme")
+THEME = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "btop-lucid.theme")   # hypr/scripts/btop-lucid-theme.py
 SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 
 
@@ -31,6 +31,8 @@ def theme():
         t.update({f"{k}_start": "#ffdb94", f"{k}_mid": "#f2b2f2", f"{k}_end": "#ffbbc0"})
     # Antigravity in Google blues (light → Google blue; Google's dark-theme shades, readable on the dark scheme)
     t.update(google_start="#aecbfa", google_mid="#8ab4f8", google_end="#4285f4", google_box="#8ab4f8")
+    # Claude in Anthropic orange (light → brand orange → deep clay)
+    t.update(claude_start="#f2b49a", claude_mid="#d97757", claude_end="#b4482a", claude_box="#d97757")
     try:
         for line in open(THEME):
             if line.startswith("theme["):
@@ -161,7 +163,7 @@ def render(state, console):
     claude = next((p for p in usage if p.get("provider") == "Claude"), None)
     agys = [p for p in usage if p.get("provider") == "Antigravity"]  # one entry per model group (Gemini, Claude+GPT…)
 
-    b1 = box(t, 1, "claude", t["cpu_box"], limits_lines(t, claude, "cpu", w), w, plan_name((claude or {}).get("plan")))
+    b1 = box(t, 1, "claude", t["claude_box"], limits_lines(t, claude, "claude", w), w, plan_name((claude or {}).get("plan")))
     agy_lines = []
     for p in agys:
         label = (p.get("account") or {}).get("label", "")
@@ -173,9 +175,9 @@ def render(state, console):
 
     today = state["today"] or {}
     tokens = sum(today.get(k, 0) for k in ("totalInput", "totalOutput", "totalCacheRead", "totalCacheWrite"))
-    stats = (Text("tokens ", style=t["inactive_fg"]) + Text(human(tokens), style=f"bold {t['hi_fg']}")
-             + Text("   msgs ", style=t["inactive_fg"]) + Text(str(today.get("totalMessages", 0)), style=f"bold {t['graph_text']}")
-             + Text("   ≈ ", style=t["inactive_fg"]) + Text(f"${today.get('totalCost', 0):.2f}", style=f"bold {t['download_end']}")
+    stats = (Text(human(tokens), style=f"bold {t['hi_fg']}") + Text(" tokens used today", style=t["inactive_fg"])
+             + Text(" · ", style=t["inactive_fg"]) + Text(str(today.get("totalMessages", 0)), style=f"bold {t['graph_text']}")
+             + Text(" messages · worth ≈ ", style=t["inactive_fg"]) + Text(f"${today.get('totalCost', 0):.2f}", style=f"bold {t['download_end']}")
              + Text(" at API prices", style=t["inactive_fg"]))
 
     per_hour = {e.get("hour"): e.get("output", 0) + e.get("input", 0) + e.get("cacheWrite", 0)
@@ -186,12 +188,12 @@ def render(state, console):
     n_metrics = len((claude or {}).get("metrics", [1])) + sum(len(p.get("metrics", [])) for p in agys) + max(0, len(agys) - 1) / 2 or 1
     fixed = 4 + 2 * n_metrics + 6 + min(3, len(today.get("entries", [])))  # borders, limit rows, stats/axis/gaps, models
     graph = braille(t, "download", vals, gw, max(4, int(console.size.height - fixed - 1)))  # stretch like btop
-    axis = Text("-24h" + " " * max(0, gw - 7) + "now", style=t["inactive_fg"])
+    axis = Text("-24h  (tokens per hour)" + " " * max(0, gw - 26) + "now", style=t["inactive_fg"])
 
     entries = sorted(today.get("entries", []), key=lambda e: -e.get("cost", 0))[:3]
     total_cost = sum(e.get("cost", 0) for e in entries) or 1
-    # one distinct hue per model row: Gemini in Google blue, others pink / amber / coral from the theme
-    hues = iter([t["proc_box"], t["cpu_start"], t["cpu_box"]])
+    # one distinct hue per model row: Gemini in Google blue, Claude models in orange shades
+    hues = iter([t["claude_mid"], t["claude_start"], t["claude_end"]])
     models = []
     for i, e in enumerate(entries):
         share = e.get("cost", 0) / total_cost * 100
@@ -199,10 +201,10 @@ def render(state, console):
         name = name if len(name) <= 16 else name[:15] + "…"  # fixed column, so long names can't push "out" off the box
         hue = t["google_mid"] if "gemini" in name else next(hues, t["hi_fg"])
         models.append(Text(f"{name:<17}", style=hue)
-                      + meter(t, "process", share, max(6, w - 34), hue)
-                      + Text(f" {human(e.get('output', 0)):>6} out", style=t["inactive_fg"]))
+                      + meter(t, "process", share, max(6, w - 38), hue)
+                      + Text(f" {human(e.get('output', 0)):>6} written", style=t["inactive_fg"]))
 
-    b3 = box(t, 3, "today", t["net_box"], [stats, Text("")] + graph + [axis, Text("")] + models, w,
+    b3 = box(t, 3, "today · all AI tools", t["net_box"], [stats, Text("")] + graph + [axis, Text("")] + models, w,
              (f"updated {state['at']}" + (f" · {state['failed']}" if state["failed"] else "")) if state["at"]
              else (state["failed"] or "loading…"))
     return Group(b1, b2, b3)

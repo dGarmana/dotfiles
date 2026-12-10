@@ -17,3 +17,10 @@ hl.bind("SUPER + SHIFT + A", hl.dsp.workspace.toggle_special("showcase"))
 hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'sleep 4; exec $HOME/.config/hypr/scripts/rice-showcase.sh'")
 end)
+
+-- The showcase windows can't be moved out of their workspace (Super+Shift+1..9, drags): they snap back
+hl.on("window.move_to_workspace", function(w)
+    if w and w.class and w.class:match("^showcase%-") and w.workspace and w.workspace.name ~= "special:showcase" then
+        hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:showcase", follow = false }))
+    end
+end)

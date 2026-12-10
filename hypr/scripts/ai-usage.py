@@ -7,7 +7,7 @@ change), so boxes, gradients and text match btop exactly: per-box border colours
 Data: tokscale (github.com/junhoyeo/tokscale), a PINNED local install (not npx @latest: it reads local AI logins):
   npm i --prefix ~/.local/share/tokscale --save-exact tokscale@4.25.0    # bump the version only after reviewing a release
 JSON only:
-  `usage --json` real plan limits (Claude session/weekly, Antigravity weekly) · `--today --json` · `hourly --json`
+  `usage --json` plan limits (Claude, Codex, Antigravity) · `--today --json` · `hourly --json`
 """
 import json, os, subprocess, time
 from datetime import datetime, timezone, timedelta
@@ -33,6 +33,8 @@ def theme():
     t.update(google_start="#aecbfa", google_mid="#8ab4f8", google_end="#4285f4", google_box="#8ab4f8")
     # Claude in Anthropic orange (light → brand orange → deep clay)
     t.update(claude_start="#f2b49a", claude_mid="#d97757", claude_end="#b4482a", claude_box="#d97757")
+    # ChatGPT's monochrome look, kept light enough for the dark terminal background.
+    t.update(codex_start="#ffffff", codex_mid="#dedede", codex_end="#aaaaaa", codex_box="#eeeeee")
     try:
         for line in open(THEME):
             if line.startswith("theme["):
@@ -59,7 +61,7 @@ def grad(t, name, pos):
 def box(t, n, title, colour, lines, width, extra=""):
     """╭─¹title──────────╮ like btop (rounded corners, number in hi_fg)."""
     inner = width - 2
-    head = Text("╭─", style=colour) + Text(SUP[n], style=t["hi_fg"]) + Text(title, style=f"bold {t['title']}")
+    head = Text("╭─", style=colour) + Text(SUP[n], style=t["hi_fg"]) + Text(title, style=f"bold {colour}")
     if extra:
         head += Text("─", style=colour) + Text(extra, style=t["inactive_fg"])
     head += Text("─" * max(0, width - head.cell_len - 1) + "╮", style=colour)
@@ -139,19 +141,24 @@ def plan_name(plan):
 
 
 # ── layout ───────────────────────────────────────────────────────────────────
-def limits_lines(t, provider, name, width):
+def limits_lines(t, provider, name, width, compact=False):
+    """Two rows per limit (meter, then reset time); compact puts the reset time on the meter's row."""
     lines = []
     if not provider:
         return [Text("fetching…", style=t["inactive_fg"])]
-    mw = max(8, width - 22)
+    mw = max(8, width - (38 if compact else 22))
     dim = mix(t["inactive_fg"], t["main_fg"], 0.35)  # reset line: one shade above inactive_fg
     for m in provider.get("metrics", []):
         used = m.get("used_percent") or 0
         label = Text(f"{m.get('label', '').capitalize():<8}", style=t["main_fg"])
         # the fill is usage, so the number beside it says "used"; no second "% left" number to confuse it
         pct = Text(f"{used:>4.0f}%", style=f"bold {grad(t, name, used / 100)}") + Text(" used", style=t["inactive_fg"])
+        left = until(m.get("resets_at", ""))
+        if compact:
+            lines.append(label + meter(t, name, used, mw) + pct + Text(f"  resets {left:>7}", style=dim))
+            continue
         lines.append(label + meter(t, name, used, mw) + pct)
-        lines.append(Text(" " * 8) + Text(f"resets in {until(m.get('resets_at', ''))}", style=dim))
+        lines.append(Text(" " * 8) + Text(f"resets in {left}", style=dim))
     return lines
 
 
@@ -161,17 +168,17 @@ def render(state, console):
     usage = state["usage"] or []
     usage = [p for p in usage if isinstance(p, dict)] if isinstance(usage, list) else []
     claude = next((p for p in usage if p.get("provider") == "Claude"), None)
+    codex = next((p for p in usage if p.get("provider") == "Codex"), None)
     agys = [p for p in usage if p.get("provider") == "Antigravity"]  # one entry per model group (Gemini, Claude+GPT…)
 
-    b1 = box(t, 1, "claude", t["claude_box"], limits_lines(t, claude, "claude", w), w, plan_name((claude or {}).get("plan")))
-    agy_lines = []
-    for p in agys:
-        label = (p.get("account") or {}).get("label", "")
-        if len(agys) > 1:
-            agy_lines.append(Text(label, style=f"bold {t['google_mid']}"))
-        agy_lines += limits_lines(t, p, "google", w)
-    b2 = box(t, 2, "antigravity", t["google_box"], agy_lines or limits_lines(t, None, "google", w), w,
-             ((agys[0].get("account") or {}).get("label", "")) if len(agys) == 1 else "")
+    def limit_rows(compact):
+        agy = []
+        for p in agys:
+            if len(agys) > 1:
+                agy.append(Text((p.get("account") or {}).get("label", ""), style=f"bold {t['google_mid']}"))
+            agy += limits_lines(t, p, "google", w, compact)
+        return (limits_lines(t, claude, "claude", w, compact), limits_lines(t, codex, "codex", w, compact),
+                agy or limits_lines(t, None, "google", w))
 
     today = state["today"] or {}
     tokens = sum(today.get(k, 0) for k in ("totalInput", "totalOutput", "totalCacheRead", "totalCacheWrite"))
@@ -185,29 +192,44 @@ def render(state, console):
     now = datetime.now().replace(minute=0, second=0, microsecond=0)
     vals = [per_hour.get((now - timedelta(hours=h)).strftime("%Y-%m-%d %H:00"), 0) for h in range(23, -1, -1)]
     gw = w - 4
-    n_metrics = len((claude or {}).get("metrics", [1])) + sum(len(p.get("metrics", [])) for p in agys) + max(0, len(agys) - 1) / 2 or 1
-    fixed = 4 + 2 * n_metrics + 6 + min(3, len(today.get("entries", [])))  # borders, limit rows, stats/axis/gaps, models
-    graph = braille(t, "download", vals, gw, max(4, int(console.size.height - fixed - 1)))  # stretch like btop
+    # Fit the window: borders (8) + stats + axis + limits + models, the rest goes to the graph. When short on rows,
+    # give up the separate reset lines first, then the blank lines, then models; the graph keeps at least 3 rows.
+    n_models = min(3, len(today.get("entries", [])))
+    for compact, gaps, n_models in [(False, 2, n_models), (True, 2, n_models), (True, 0, n_models)] + [
+            (True, 0, n) for n in range(n_models - 1, -1, -1)]:
+        limits = limit_rows(compact)
+        room = console.size.height - 10 - sum(map(len, limits)) - gaps - n_models
+        if room >= (4 if gaps else 3):
+            break
+    gap = [Text("")] if gaps else []
+    b1 = box(t, 1, "claude", t["claude_box"], limits[0], w, plan_name((claude or {}).get("plan")))
+    b_codex = box(t, 2, "codex · chatgpt", t["codex_box"], limits[1], w, plan_name((codex or {}).get("plan")))
+    b2 = box(t, 3, "antigravity", t["google_box"], limits[2], w,
+             ((agys[0].get("account") or {}).get("label", "")) if len(agys) == 1 else "")
+    graph = braille(t, "download", vals, gw, max(3, room))  # stretch like btop
     axis = Text("-24h  (tokens per hour)" + " " * max(0, gw - 26) + "now", style=t["inactive_fg"])
 
-    entries = sorted(today.get("entries", []), key=lambda e: -e.get("cost", 0))[:3]
+    entries = sorted(today.get("entries", []), key=lambda e: -e.get("cost", 0))[:n_models]
     total_cost = sum(e.get("cost", 0) for e in entries) or 1
-    # one distinct hue per model row: Gemini in Google blue, Claude models in orange shades
+    # Match provider colors in the model list as well as in the limit panels.
     hues = iter([t["claude_mid"], t["claude_start"], t["claude_end"]])
     models = []
     for i, e in enumerate(entries):
         share = e.get("cost", 0) / total_cost * 100
         name = str(e.get('model', '?')).replace('claude-', '')
         name = name if len(name) <= 16 else name[:15] + "…"  # fixed column, so long names can't push "out" off the box
-        hue = t["google_mid"] if "gemini" in name else next(hues, t["hi_fg"])
+        model = name.lower()
+        hue = (t["google_mid"] if "gemini" in model else
+               t["codex_mid"] if any(s in model for s in ("gpt", "codex", "openai", "o1", "o3", "o4")) else
+               next(hues, t["hi_fg"]))
         models.append(Text(f"{name:<17}", style=hue)
                       + meter(t, "process", share, max(6, w - 38), hue)
                       + Text(f" {human(e.get('output', 0)):>6} written", style=t["inactive_fg"]))
 
-    b3 = box(t, 3, "today · all AI tools", t["net_box"], [stats, Text("")] + graph + [axis, Text("")] + models, w,
+    b3 = box(t, 4, "today · all AI tools", t["net_box"], [stats] + gap + graph + [axis] + (gap if models else []) + models, w,
              (f"updated {state['at']}" + (f" · {state['failed']}" if state["failed"] else "")) if state["at"]
              else (state["failed"] or "loading…"))
-    return Group(b1, b2, b3)
+    return Group(b1, b_codex, b2, b3)
 
 
 def safe_render(state, console):

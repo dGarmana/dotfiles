@@ -20,6 +20,7 @@ sed "s|^color_theme = .*|color_theme = \"$rt/btop-lucid.theme\"|; s|^theme_backg
     ~/.config/btop/btop.conf > "$rt/btop-lucid.conf"
 
 k fetch fish -C fastfetch                       # stays a normal shell after the fetch
+has fetch && hyprctl dispatch 'hl.dsp.focus({ window = "class:showcase-fetch" })' >/dev/null
 k btop  btop -c "$rt/btop-lucid.conf"           # splits right of fetch, full height
 below_fetch
-k usage ~/.config/hypr/scripts/ai-usage.py      # Claude / Antigravity usage, below fetch
+k usage ~/.config/hypr/scripts/ai-usage.py      # Claude / Codex / Antigravity usage, below fetch

@@ -9,6 +9,7 @@ return {
         special = { enabled = true, apps = {} },
         music = { enabled = true, apps = {
             { name = "YouTube Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=cinhimbnkkaeohfgghhklpknlkffjgod'", class = { "chrome-cinhimbnkkaeohfgghhklpknlkffjgod-Default", "crx_cinhimbnkkaeohfgghhklpknlkffjgod" } },
+            { name = "Apple Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=blgdilankhbcpipclgpdndahbehalgkh'", class = { "chrome-blgdilankhbcpipclgpdndahbehalgkh-Default", "crx_blgdilankhbcpipclgpdndahbehalgkh" } },
         } },
         comms = { enabled = true, apps = {
             { name = "Discord", cmd = "exec '/usr/bin/discord' '--url' '--'", class = { "discord" } },

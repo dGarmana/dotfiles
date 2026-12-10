@@ -267,8 +267,8 @@
       "keys": "SUPER + SHIFT + M",
       "desc": "Music workspace",
       "category": "Workspaces",
-      "type": "lua",
-      "lua": "specials.toggle(\"music\")"
+      "type": "exec",
+      "cmd": "$HOME/.config/hypr/scripts/music-menu.sh"
     },
     {
       "id": "special-comms",

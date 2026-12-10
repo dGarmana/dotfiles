@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Write a btop theme from Lucid's palette (~/.cache/lucid/colours.json) to $XDG_RUNTIME_DIR/btop-lucid.theme."""
-import json, os
-rt = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
-c = {k: v["dark"]["color"] for k, v in json.load(open(os.path.expanduser("~/.cache/lucid/colours.json")))["colors"].items()}
+"""Write a btop theme from Lucid's palette (~/.cache/lucid/colours.json) to $XDG_RUNTIME_DIR/btop-lucid.theme
+and make running btops reload. Run by rice-showcase.sh, and by ai-usage.py whenever the palette changes."""
+import json, os, subprocess
+rt = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+c = {k: v["default"]["color"] for k, v in json.load(open(os.path.expanduser("~/.cache/lucid/colours.json")))["colors"].items()}
 P, S, T, E = c["primary"], c["secondary"], c["tertiary"], c["error"]
 t = {"main_bg": "", "main_fg": c["on_surface"], "title": c["on_surface"], "hi_fg": P,
      "selected_bg": c["surface_container_highest"], "selected_fg": P, "inactive_fg": c["outline"],
@@ -11,5 +12,8 @@ t = {"main_bg": "", "main_fg": c["on_surface"], "title": c["on_surface"], "hi_fg
 for name, g in {"temp": (T, P, E), "cpu": (P, S, E), "free": (T, T, P), "cached": (P, P, S), "available": (T, P, S),
                 "used": (P, S, E), "download": (P, S, E), "upload": (T, P, S), "process": (P, S, E)}.items():
     t.update({f"{name}_start": g[0], f"{name}_mid": g[1], f"{name}_end": g[2]})
-with open(os.path.join(rt, "btop-lucid.theme"), "w") as f:
+out = os.path.join(rt, "btop-lucid.theme")
+with open(out + ".tmp", "w") as f:
     f.writelines(f"theme[{k}]={v}\n" for k, v in t.items())
+os.replace(out + ".tmp", out)
+subprocess.run(["pkill", "-USR2", "-x", "btop"])  # btop 1.4+: reload config and theme

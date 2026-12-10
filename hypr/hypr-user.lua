@@ -8,14 +8,15 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/chrome-theme.sh")
 end)
 
--- Ricing showcase: four terminals (hypr/scripts/rice-showcase.sh) live in the "showcase" special workspace
+-- Ricing showcase: three terminals (hypr/scripts/rice-showcase.sh) live in the "showcase" special workspace.
+-- Opened by the first Super+Shift+A, not at login: tiling them needs focus, which would pop the workspace open.
 hl.window_rule({
     match     = { class = "^showcase-.*$" },
     workspace = "special:showcase silent",
 })
-hl.bind("SUPER + SHIFT + A", hl.dsp.workspace.toggle_special("showcase"))
-hl.on("hyprland.start", function()
-    hl.exec_cmd("sh -c 'sleep 4; exec $HOME/.config/hypr/scripts/rice-showcase.sh'")
+hl.bind("SUPER + SHIFT + A", function()
+    hl.dispatch(hl.dsp.workspace.toggle_special("showcase"))
+    hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/rice-showcase.sh --first")
 end)
 
 -- The showcase windows can't be moved out of their workspace (Super+Shift+1..9, drags): they snap back

@@ -1,10 +1,12 @@
 #!/bin/sh
 # Ricing showcase: three terminals tiled in the "showcase" special workspace
-# (window rule + Super+Shift+A toggle live in hypr-user.lua). Run at login, or by hand any time.
+# (window rule + Super+Shift+A toggle live in hypr-user.lua). Run by the first toggle (--first), or by hand any time.
 #   fetch | btop (full height)
 #   usage |
 # btop and the usage panel are coloured from Lucid's palette (btop-lucid-theme.py).
 # Only (re)opens the ones that aren't open yet, so closing one and re-running brings just that one back.
+# --first: do nothing if any showcase window is already open
+[ "$1" = "--first" ] && hyprctl clients -j | grep -q '"class": "showcase-' && exit 0
 has() { hyprctl clients -j | grep -q "\"class\": \"showcase-$1\""; }
 # open a terminal and wait until its window exists
 k() { c=$1; shift; has "$c" && return

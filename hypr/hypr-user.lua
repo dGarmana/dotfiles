@@ -25,3 +25,6 @@ hl.on("window.move_to_workspace", function(w)
         hl.dispatch(hl.dsp.window.move({ window = w, workspace = "special:showcase", follow = false }))
     end
 end)
+
+-- Keep transparency without compositor blur.
+hl.config({ decoration = { blur = { enabled = false } } })

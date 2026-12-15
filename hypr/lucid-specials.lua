@@ -12,7 +12,7 @@ return {
             { name = "Apple Music", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=blgdilankhbcpipclgpdndahbehalgkh'", class = { "chrome-blgdilankhbcpipclgpdndahbehalgkh-Default", "crx_blgdilankhbcpipclgpdndahbehalgkh" } },
         } },
         comms = { enabled = true, apps = {
-            { name = "Discord", cmd = "exec '/usr/bin/discord' '--url' '--'", class = { "discord" } },
+            { name = "Discord", cmd = "exec '/usr/bin/discord' '--force-prefers-reduced-motion' '--url' '--'", class = { "discord" } },
             { name = "Telegram", cmd = "exec 'Telegram' '--'", class = { "org.telegram.desktop", "telegramdesktop", "telegram-desktop" } },
             { name = "WhatsApp Web", cmd = "exec '/opt/google/chrome/google-chrome' '--profile-directory=Default' '--app-id=hnpfjngllnobngcgfapefoaidbinmjnm'", class = { "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", "crx_hnpfjngllnobngcgfapefoaidbinmjnm" } },
         } },

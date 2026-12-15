@@ -65,3 +65,5 @@ Exec=/usr/bin/discord --force-prefers-reduced-motion --url -- %u
 ```
 
 In Telegram Desktop, open Settings → Battery and Animations and disable animated stickers, emoji, chat, call and interface animations.
+
+For the optional Quiet Music extension, open `chrome://extensions`, enable Developer mode and load `music-quiet/` as an unpacked extension. Reload YouTube Music and Apple Music to apply the CSS.

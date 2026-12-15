@@ -1,0 +1,12 @@
+/* Leave media elements, scrubbers and loading indicators operational. */
+html { scroll-behavior: auto !important; }
+ytmusic-page-layout :is(ytmusic-thumbnail-renderer, ytmusic-player-bar, ytmusic-player-page, ytmusic-carousel-shelf-renderer, ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer),
+ytmusic-app :is(ytmusic-player-bar, ytmusic-thumbnail-renderer, ytmusic-player-page) :is(img, yt-img-shadow, .image, .background, .gradient, .title, .subtitle) {
+  transition: none !important;
+  animation: none !important;
+}
+ytmusic-app :is(ytmusic-play-button-renderer, ytmusic-player-bar, ytmusic-responsive-list-item-renderer) :is(.bars, .bar, .music-bars, .equalizer, .playing-indicator),
+ytmusic-app :is(.animated-gradient, .background-gradient, .shimmer, .skeleton)::before,
+ytmusic-app :is(.animated-gradient, .background-gradient, .shimmer, .skeleton)::after {
+  animation: none !important;
+}

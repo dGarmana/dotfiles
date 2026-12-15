@@ -1,0 +1,7 @@
+/* Keep still artwork and the actual audio/video player visible. */
+html { scroll-behavior: auto !important; }
+:is(.artwork, .artwork-component, .web-chrome-playback-lcd, .songs-list-row, .shelf, .track-lockup, .media-lockup, [class*="artwork__"], [class*="marquee"]) :is(img, picture, .title, .subtitle, .gradient),
+:is(.artwork, .artwork-component, .songs-list-row, .track-lockup, .media-lockup, [class*="marquee"], [class*="animated-background"], [class*="animated-gradient"], [class*="equalizer"] span, [class*="equalizer"] rect) {
+  animation: none !important;
+  transition: none !important;
+}

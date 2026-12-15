@@ -43,3 +43,10 @@
 /kitty/lucid-glass.conf
 # python bytecode
 __pycache__/
+
+# CSS-only Chrome extension for music apps
+!/music-quiet/
+/music-quiet/*
+!/music-quiet/manifest.json
+!/music-quiet/apple.css
+!/music-quiet/youtube.css

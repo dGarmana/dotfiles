@@ -10,23 +10,29 @@ Colours follow the active wallpaper everywhere: Lucid's matugen palette is pushe
 |---|---|
 | **Shell** | [Lucid](https://github.com/Sn3akyy1/lucid) (`v1.21.2`, installed to `~/.config/quickshell`): bar, launcher, notifications, lock screen, always-on display, special workspaces, screenshots/OCR, and Settings UI. |
 | **Hyprland config** | `hypr/hyprland.lua` loads Lucid's installer-owned `hypr/modules/*` (`dwindle` layout), `hypr/lucid-*.lua` (written by Lucid Settings), and `hypr/hypr-user.lua` (personal hooks preserved across updates). |
-| **Keybinds** | Stored in `lucid/keybinds.json` (plus `Super+Q` close, `Super+Shift+arrows` move window, `Super+Return` kitty, `Super+Shift+D` comms special, `Super+Shift+M` music special). |
+| **Keybinds** | Stored in `lucid/keybinds.json` (plus `Super+Q` close, `Super+Shift+arrows` move window, `Super+Return` kitty, `Super+L` lock, `Super+Shift+D` comms special, `Super+Shift+M` music special). `Super+Shift+A` (the rice showcase) is bound in `hypr/hypr-user.lua`. |
 | **Theming hooks** | `hypr/scripts/gtk-lucid.sh` points GTK 3/4 `gtk.css` at Lucid's `colors.css`; `hypr/scripts/chrome-theme.sh` keeps Chrome's `BrowserThemeColor` policy synced with `~/.cache/lucid/colours.json`. |
+| **Music** | `hypr/scripts/music-menu.sh` toggles the music special workspace, or opens a picker (`hypr/music-menu/shell.qml`) for YouTube Music or Apple Music; `music-quiet/` is a CSS-only Chrome extension that cuts their decorative motion. |
 | **Hardware fixes** | `battery-limit/` (HP 80% charge limit), `fprint-fix/` (Elan MOC `04f3:0c82` USB autosuspend + sleep/resume reset), and `pipewire/pipewire.conf.d/10-sample-rates.conf` (44.1–192 kHz). |
 
 ## Layout
 
 ```text
-hypr/            hyprland.lua, hypr-user.lua, lucid-*.lua, scripts/{chrome-theme.sh,gtk-lucid.sh}
+hypr/            hyprland.lua, hypr-user.lua, lucid-*.lua, music-menu/, scripts/ (theming hooks, music menu, rice showcase, usage panel)
 lucid/           keybinds.json (Lucid's own runtime scripts/themes are untracked)
 kitty/           kitty.conf (includes Lucid-generated matugen-colors.conf + lucid-glass.conf)
 fish/            config.fish (Starship prompt + aliases)
 starship.toml    prompt layout + [palettes.colors] repainted by Lucid
+uwsm/            uwsm session environment
+environment.d/   cursor environment
+autostart/       nm-applet.desktop override (hides it in Hyprland)
+music-quiet/     CSS-only Chrome extension for YouTube Music and Apple Music
 battery-limit/   HP 80% battery charge limit helper + installer
 fprint-fix/      Elan MOC 04f3:0c82 fingerprint suspend/resume & USB reset fix
 pipewire/        sample-rate switching override (44.1–192 kHz)
 pkglist/         explicitly installed packages (native.txt, foreign.txt; refresh with update.sh)
 bootstrap.sh     fresh-install script (packages, Lucid v1.21.2, hardware fixes, checklist)
+docs/            lucid-motion.patch and agent notes (docs/agents/)
 CLAUDE.md        detailed notes, hardware fixes, and gotchas
 ```
 
@@ -67,3 +73,7 @@ Exec=/usr/bin/discord --force-prefers-reduced-motion --url -- %u
 In Telegram Desktop, open Settings → Battery and Animations and disable animated stickers, emoji, chat, call and interface animations.
 
 For the optional Quiet Music extension, open `chrome://extensions`, enable Developer mode and load `music-quiet/` as an unpacked extension. Reload YouTube Music and Apple Music to apply the CSS.
+
+## Credits
+
+The shell is [Lucid](https://github.com/Sn3akyy1/lucid) by Sn3akyy1, used under the MIT License. `docs/lucid-motion.patch`, `hypr/hyprland.lua` and `hypr/lucid-*.lua` contain or modify Lucid code: Copyright (c) 2026 Sn3akyy1, MIT License.

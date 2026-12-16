@@ -1,5 +1,6 @@
 accountsservice
 adguardhome
+adw-gtk-theme
 alacritty
 alsa-firmware
 alsa-plugins
@@ -20,6 +21,7 @@ bluez-hid2hci
 bluez-libs
 bluez-obex
 bluez-utils
+brightnessctl
 btop
 btrfs-assistant
 btrfs-progs
@@ -98,6 +100,7 @@ glances
 gnome-calculator
 gnome-text-editor
 go
+grim
 gsfonts
 gst-libav
 gst-plugin-dav1d
@@ -122,6 +125,7 @@ hyprpaper
 hyprpicker
 hyprpolkitagent
 hyprsunset
+img2pdf
 inetutils
 inotify-tools
 iwd
@@ -177,8 +181,6 @@ networkmanager
 networkmanager-openvpn
 nfs-utils
 nilfs-utils
-niri
-niri-focused-booster
 nodejs
 noto-fonts
 noto-fonts-cjk
@@ -220,6 +222,7 @@ python-pip
 python-pypresence
 python-rich
 qt6-tools
+qt6ct
 quickshell
 qview
 realtime-privileges
@@ -237,6 +240,7 @@ seahorse
 sg3_utils
 shelly
 simple-scan
+slurp
 smartmontools
 snapper
 sof-firmware
@@ -298,6 +302,7 @@ wlsunset
 wpa_supplicant
 wtype
 xdg-desktop-portal-gnome
+xdg-desktop-portal-hyprland
 xdg-terminal-exec
 xdg-user-dirs
 xf86-video-amdgpu

@@ -3,6 +3,7 @@
 palette = 'colors'
 add_newline = false
 format = '$directory$git_branch$git_commit$git_state$git_status$line_break  $character'
+# Fish hides the right prompt when the command needs the space.
 right_format = '$python$nodejs$rust$cmd_duration'
 
 [directory]
@@ -57,7 +58,6 @@ success_symbol = '[❯](bold fg:color8)'
 error_symbol = '[✗](bold red)'
 vimcmd_symbol = '[❮](bold fg:color3)'
 
-# Fish hides the right prompt when the command needs the space.
 [python]
 symbol = ''
 format = '[$symbol](fg:color8)[( $version)( $virtualenv)](fg:color3)  '

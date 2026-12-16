@@ -8,7 +8,7 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
 ## System
 - HP EliteBook 845 G10 (Ryzen 5 PRO 7545U, Radeon 740M), 1920x1200. Battery: no hibernation (zram swap only).
   - `battery-limit/` (`install.sh` once with sudo → `/usr/local/bin/battery-limit` + sudoers rule; `health.sh` caches true health in `~/.cache/battery-health` because HP reports `energy_full` as the capped value when the 80% limit is on).
-- CachyOS (Arch-based), kernel `linux-cachyos-deckify`. Packages: `pacman` / `paru`.
+- CachyOS (Arch-based), kernel `linux-cachyos` (with `linux-cachyos-lts` as a fallback). Packages: `pacman` / `paru`.
 - Located in **Indonesia**; internet tops out at ~1 MB/s (~8 Mbps). Mirrors (ranked 2026-11-10):
   CachyOS has no Indonesian mirrors, so Korean ones (krfoss) are fastest (~1 MB/s). For Arch, `mirror.citrahost.com`
   (Indonesia, 29 ms) was put first by hand in `/etc/pacman.d/mirrorlist`; re-add it after `cachyos-rate-mirrors`.
@@ -31,10 +31,16 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
   - `hypr/modules/*` (and `hypr/scripts/reload.sh`, `cursor-plugin.sh`, `wallpaper/`) are owned by Lucid's installer (`.gitignore`d, sha256-checked against `hypr/modules/.lucid-shipped`). Do **not** edit them directly — Lucid updates overwrite them.
   - Lucid Settings writes `hypr/lucid-{glass,monitors,settings,specials,startup}.lua` and `lucid/keybinds.json`.
   - `hypr/lucid-specials.lua` is **regenerated** from `~/.config/quickshell/lucidprefs/prefs.json` (untracked) whenever the Workspaces settings change, so hand edits there are temporary. `quickshell/Specials.qml` is patched locally so a custom app only takes the class guess when its desktop entry has no `StartupWMClass` (otherwise the Chrome web-app entries added a wildcard `google-chrome` rule that pulled every Chrome window into the special workspace); a Lucid update overwrites that patch.
+  - `quickshell/shell.qml` is also patched locally: the bar window's `WlrLayershell.keyboardFocus` is `OnDemand` while the System panel is open on the Wi‑Fi view (`systemMod.expanded && systemMod.view === "wifi"`). Stock Lucid only allows it for the launcher, so the Wi‑Fi password field got no keystrokes. Re-apply after a Lucid update.
   - Personal Hyprland overrides live in `hypr/hypr-user.lua` (loaded at the bottom of `hypr/hyprland.lua`; `install.sh` preserves `require("hypr-user")` across updates).
 - **Custom hooks in `hypr/hypr-user.lua`**:
   - `hypr/scripts/gtk-lucid.sh` — points `~/.config/gtk-{3,4}.0/gtk.css` at Lucid's generated `colors.css`.
   - `hypr/scripts/chrome-theme.sh` — writes `/etc/opt/chrome/policies/managed/ii-theme.json` (`BrowserThemeColor`) from `~/.cache/lucid/colours.json` and polls for changes.
+  - `Super+Shift+A` opens the `"showcase"` special workspace: three kitty windows from `hypr/scripts/rice-showcase.sh` (class `showcase-*`), snapped back if moved out.
+  - Compositor blur is turned off here (`decoration.blur.enabled = false`); transparency stays.
+- **Local Lucid patches** (Lucid updates overwrite `quickshell/`): `docs/lucid-motion.patch` (Mpris, DockItem, lyrics; apply with the `git apply --directory=quickshell` commands in `README.md`), plus the `Specials.qml` and `shell.qml` patches above.
+- **Music**: `Super+Shift+M` runs `hypr/scripts/music-menu.sh` (toggles the `"music"` special workspace, or opens the `hypr/music-menu/shell.qml` picker for YouTube Music / Apple Music when neither is open). `music-quiet/` is an unpacked Chrome extension (CSS only) that tones down motion on both sites (see `README.md`).
+- **Idle** is managed by Lucid (Settings → Idle, `idle*` keys in `prefs.json`): it writes `hypr/hypridle.conf` (generated, untracked; the old hand-written one is `hypridle.conf.pre-lucid`) and enables the `hypridle` user unit. Currently: lock at 5 min, screen off at 10 min, skipped while media plays. `qs ipc call idle status|keepawake|normal`.
 - **Keybinds** (`lucid/keybinds.json`, edited via Lucid Settings → Keybinds): added `Super+Q` close, `Super+Shift+arrows` move, `Super+Return` kitty. `Super+Shift+D` toggles the `"comms"` special workspace (Telegram, WhatsApp Chrome app, Discord in `hypr/lucid-specials.lua`).
 - **Terminal & prompt**:
   - `kitty/kitty.conf` includes Lucid's generated `./matugen-colors.conf` and `./lucid-glass.conf` (both ignored in git).
@@ -56,7 +62,7 @@ This repo is my `~/.config` (branch `lucid`). I use it for three things:
 - Prefer testing a command harmlessly before writing it into a config. Don't run things that would lock the screen, turn it off, or kill the session without asking.
 
 ## Git
-- `.gitignore` is a **whitelist**: tracked configs are `hypr/` (excluding `modules/`, `colors.conf`, and Lucid-owned scripts), `kitty/` (excluding `matugen-colors.conf`, `lucid-glass.conf`), `lucid/keybinds.json`, `fish/` (`config.fish`, `conf.d`), `starship.toml`, `uwsm/`, `environment.d/`, `autostart/nm-applet.desktop`, `pipewire/`, `battery-limit/`, `fprint-fix/`, `pkglist/`, `bootstrap.sh`, `docs/`, `CLAUDE.md`, `README.md`.
+- `.gitignore` is a **whitelist**: tracked configs are `hypr/` (excluding `modules/`, `colors.conf`, and Lucid-owned scripts), `kitty/` (excluding `matugen-colors.conf`, `lucid-glass.conf`), `lucid/keybinds.json`, `fish/config.fish`, `starship.toml`, `uwsm/`, `environment.d/`, `autostart/nm-applet.desktop`, `pipewire/`, `battery-limit/`, `fprint-fix/`, `music-quiet/` (manifest + CSS), `pkglist/`, `bootstrap.sh`, `docs/`, `CLAUDE.md`, `README.md`.
 - **Live `~/.config` hazard**: never run `git switch main` inside a live Hyprland session — Hyprland hot-reloads `hypr/hyprland.lua` as soon as the file changes. Log out first before switching branches. Also pass `--` after branch name (`git log lucid --`) because the `lucid/` directory exists.
 - `pkglist/` holds explicitly installed packages (`native.txt`, `foreign.txt`); refresh with `pkglist/update.sh` after installing/removing things.
 - Commit style: `<app>: <what changed>` (e.g. `hypr: switch to Lucid shell`). Small, one topic per commit.
@@ -75,4 +81,4 @@ Default labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wont
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root (neither exists yet; create them when the first term or decision needs recording). See `docs/agents/domain.md`.

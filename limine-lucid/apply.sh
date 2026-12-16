@@ -31,7 +31,7 @@ python3 "$here/theme.py" "$use_wall" "$wall_name" > "$tmp/block"
 if [ "$use_wall" = yes ]; then
     wall=$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.cache/lucid/colours.json")))["image"])')
     size=$(hyprctl monitors -j 2>/dev/null | python3 -c 'import json,sys;m=json.load(sys.stdin)[0];print(f"{m[\"width\"]}x{m[\"height\"]}")' 2>/dev/null || echo 1920x1200)
-    magick "$wall" -resize "$size^" -gravity center -extent "$size" -strip \
+    magick "$wall[0]" -resize "$size^" -gravity center -extent "$size" -strip \
         -quality 90 -sampling-factor 4:2:0 "$tmp/$wall_name"
     echo "wallpaper: $(basename "$wall") -> $size JPEG, $(du -k "$tmp/$wall_name" | cut -f1) KB"
 fi
@@ -45,6 +45,16 @@ old = open(sys.argv[1]).read().splitlines()
 block = open(sys.argv[2]).read().rstrip("\n").splitlines()
 BEGIN, END = "# >>> lucid theme (limine-lucid/apply.sh) >>>", "# <<< lucid theme <<<"
 managed = {l.split(":", 1)[0].strip().lower() for l in block if ":" in l and not l.startswith("#")}
+# Limine accepts both spellings; drop the other one too, and an old wallpaper
+# even when this run sets none
+ALIAS = {"colour": "color", "color": "colour"}
+for k in list(managed):
+    for a, b in ALIAS.items():
+        if a in k:
+            managed.add(k.replace(a, b))
+managed |= {"wallpaper", "wallpaper_style", "term_margin", "term_margin_gradient"}
+if sum(l.strip() == BEGIN for l in old) != sum(l.strip() == END for l in old):
+    sys.exit("apply: the lucid theme markers in limine.conf are not paired; fix them by hand first")
 
 first = next((i for i, l in enumerate(old) if l.lstrip().startswith("/")), len(old))
 head, rest = old[:first], old[first:]
@@ -83,7 +93,17 @@ if [ "$dry" = yes ]; then
     exit 0
 fi
 
-[ -f "$conf.pre-lucid" ] || sudo cp "$conf" "$conf.pre-lucid"
+# the menu entries (from the first "/" line on) must come through byte for byte
+entries() { awk 'f || /^[[:space:]]*\//{f=1; print}' "$1"; }
+entries "$tmp/old" > "$tmp/old.entries"
+entries "$tmp/new" > "$tmp/new.entries"
+if ! cmp -s "$tmp/old.entries" "$tmp/new.entries" || [ ! -s "$tmp/new.entries" ]; then
+    echo "apply: the boot entries would change; nothing written" >&2
+    exit 1
+fi
+
+[ -f "$conf.pre-lucid" ] || sudo cp "$conf" "$conf.pre-lucid"   # the original, kept once
+sudo cp "$conf" "$conf.bak"                                     # the config before this run
 if [ "$use_wall" = yes ]; then
     sudo install -m 644 "$tmp/$wall_name" "/boot/$wall_name"
 fi
@@ -95,4 +115,4 @@ sync
 if grep -qs '^ENABLE_ENROLL_LIMINE_CONFIG=.*yes' /etc/default/limine; then
     sudo limine-enroll-config
 fi
-echo "Limine themed. Original: $conf.pre-lucid"
+echo "Limine themed. Before this run: $conf.bak, original: $conf.pre-lucid"

@@ -88,7 +88,7 @@ limine-lucid/apply.sh --dry-run       # shows the limine.conf change, writes not
 limine-lucid/apply.sh                 # themes the Limine menu, wallpaper included
 ```
 
-`apply.sh` changes only a marked block at the top of `/boot/limine.conf` and keeps the original as `/boot/limine.conf.pre-lucid`. The wallpaper is copied as a screen-sized JPEG (about 300 KB), since Limine decodes it itself before Linux starts. Undo: `sudo plymouth-set-default-theme -R cachyos` and `sudo cp /boot/limine.conf.pre-lucid /boot/limine.conf`.
+`apply.sh` changes only a marked block at the top of `/boot/limine.conf` keeps the original as `/boot/limine.conf.pre-lucid` and the previous run's as `/boot/limine.conf.bak`, and refuses to write if the boot entries would change. The wallpaper is copied as a screen-sized JPEG (about 300 KB), since Limine decodes it itself before Linux starts. Undo: `sudo plymouth-set-default-theme -R cachyos` and `sudo cp /boot/limine.conf.pre-lucid /boot/limine.conf`.
 
 ## Credits
 

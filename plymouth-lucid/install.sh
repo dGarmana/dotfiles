@@ -10,6 +10,11 @@ dest=/usr/share/plymouth/themes/lucid
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 
+case "${1:-}" in
+    ""|--preview|--no-default) ;;
+    *) echo "unknown option: $1 (use --preview or --no-default)" >&2; exit 2 ;;
+esac
+
 if [ "${1:-}" = "--preview" ]; then
     gif=${XDG_RUNTIME_DIR:-/tmp}/plymouth-lucid-preview.gif
     python3 "$here/render.py" "$build/frames" --gif "$gif"

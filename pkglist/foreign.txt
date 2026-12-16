@@ -6,13 +6,10 @@ ai.storyteller.pdfcraft
 ai.storyteller.wordcraft
 android-studio
 bibata-cursor-theme-bin
-caelestia-cli
-caelestia-sddm-locklike-git
-caelestia-shell
 darkly-bin
+epson-inkjet-printer-202101w
 google-chrome
 gowall-bin
-inir-deps
 linux-enable-ir-emitter-beta
 otf-space-grotesk
 python-pywal

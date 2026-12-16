@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Lucid
+Description=The Lucid logo drawing itself, then turning, in the current Lucid accent colour
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/lucid
+ScriptFile=/usr/share/plymouth/themes/lucid/lucid.script

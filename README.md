@@ -43,3 +43,27 @@ git clone https://github.com/dGarmana/dotfiles ~/.config.new
 Then follow the manual checklist printed at the end and pick **Hyprland (uwsm)** at SDDM. Machine-specific details are in [CLAUDE.md](CLAUDE.md).
 
 These configs are written for my machine, so borrow freely, but expect to adapt paths, monitors, and packages.
+
+## Reduced motion and battery settings
+
+The Hyprland user override disables compositor blur. For Lucid 1.21.2, apply the media and dock changes once after installing a clean copy. Run from the repository root.
+
+```sh
+git apply --check --directory=quickshell docs/lucid-motion.patch &&
+  git apply --directory=quickshell docs/lucid-motion.patch
+```
+
+The patch caps compact album art and title updates at 5 Hz and karaoke at about 12 Hz. Turn off urgent pulsing in Lucid to keep colored dock dots static. The local settings use `urgentPulse=false`, a Glass value of `0.0588235294117647` (95% shell opacity) and a separate `kitty=0.95` entry in `glassValues`. Keep other per-app entries intact.
+
+For Orca and Discord, use these commands in the corresponding user desktop entries under `~/.local/share/applications/`. Keep the Discord command in Lucid's pinned launcher in sync, omitting the desktop field code `%u`.
+
+```ini
+# orca.desktop
+Exec=stably-orca --force-prefers-reduced-motion %U
+# discord.desktop
+Exec=/usr/bin/discord --force-prefers-reduced-motion --url -- %u
+```
+
+In Telegram Desktop, open Settings → Battery and Animations and disable animated stickers, emoji, chat, call and interface animations.
+
+For the optional Quiet Music extension, open `chrome://extensions`, enable Developer mode and load `music-quiet/` as an unpacked extension. Reload YouTube Music and Apple Music to apply the CSS.

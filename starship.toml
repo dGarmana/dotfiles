@@ -1,109 +1,81 @@
-# Don't print a new line at the start of the prompt
-add_newline = false
-# colours come from [palettes.colors] at the bottom, which Lucid repaints on
-# every theme change
+# Lucid • location and changes above, input and project context below.
+"$schema" = 'https://starship.rs/config-schema.json'
 palette = 'colors'
-# Pipes ╰─ ╭─
-# Powerline symbols                                     
-# Wedges 🭧🭒 🭣🭧🭓
-# Random noise 🬖🬥🬔🬗
-# Cool stuff 󰜥   
-
-# format = """
-# $directory $fill $git_branch $cmd_duration
-#  $character"""
-format = """
-$cmd_duration $directory$git_branch
-  $character"""
-
-[fill]
-symbol = '-'
-style = 'fg:color3'
-
-# Replace the "❯" symbol in the prompt with "➜"
-[character]                            # The name of the module we are configuring is "character"
-success_symbol = "[ ](bold fg:color9)"
-error_symbol = "[ ](bold fg:color3)"
-
-# Disable the package module, hiding it from the prompt completely
-[package]
-disabled = true
-
-[git_branch]
-style = "bg:color8"
-symbol = "󰘬"
-truncation_length = 12
-truncation_symbol = ""
-format = " 󰜥 [](bold fg:color8)[$symbol $branch(:$remote_branch)](fg:color2 bg:color8)[ ](bold fg:color8)"
-
-[git_commit]
-commit_hash_length = 4
-tag_symbol = " "
-
-[git_state]
-format = '[\($state( $progress_current of $progress_total)\)]($style) '
-cherry_pick = "[🍒 PICKING](bold red)"
-
-[git_status]
-conflicted = " 🏳 "
-ahead = " 🏎💨 "
-behind = " 😰 "
-diverged = " 😵 "
-untracked = " 🤷 ‍"
-stashed = " 📦 "
-modified = " 📝 "
-staged = '[++\($count\)](green)'
-renamed = " ✍️ "
-deleted = " 🗑 "
-
-[hostname]
-ssh_only = false
-format =  "[•$hostname](bg:color8 bold fg:color2)[](bold fg:color8)"
-trim_at = ".companyname.com"
-disabled = false
-
-[line_break]
-disabled = false
-
-[memory_usage]
-disabled = true
-threshold = -1
-symbol = " "
-style = "bold dimmed green"
-
-[time]
-disabled = true
-format = '🕙[\[ $time \]]($style) '
-time_format = "%T"
-
-[username]
-style_user = "bold bg:color8 fg:color2"
-style_root = "red bold"
-format = "[](bold fg:color8)[$user]($style)"
-disabled = false
-show_always = true
+add_newline = false
+format = '$directory$git_branch$git_commit$git_state$git_status$line_break  $character'
+# Fish hides the right prompt when the command needs the space.
+right_format = '$python$nodejs$rust$cmd_duration'
 
 [directory]
-home_symbol = " "
-read_only = "  "
-style = "bg:color1 fg:color2"
-truncation_length = 2
-truncation_symbol = ".../"
-format = '[](bold fg:color1)[󰉋 → $path]($style)[](bold fg:color1)'
-
+format = '[](fg:color8)[󰉋  $path]($style)[$read_only]($read_only_style)[](fg:color8)'
+style = 'bold fg:color2 bg:color8'
+read_only = ' 󰌾'
+read_only_style = 'fg:color2 bg:color8'
+home_symbol = '~'
+truncation_length = 3
+truncation_symbol = ''
+truncate_to_repo = true
 
 [directory.substitutions]
-"Desktop" = "  "
-"Documents" = "  "
-"Downloads" = "  "
-"Music" = " 󰎈 "
-"Pictures" = "  "
-"Videos" = "  "
-"GitHub" = " 󰊤 "
+Desktop = ''
+Documents = ''
+Downloads = ''
+Music = '󰎈'
+Pictures = ''
+Videos = ''
+GitHub = '󰊤'
+
+[git_branch]
+symbol = ' '
+format = ' [](fg:color4)[$symbol](fg:color8 bg:color4)[$branch](fg:color3 bg:color4)[](fg:color4)'
+truncation_length = 24
+truncation_symbol = '…'
+only_attached = true
+
+[git_commit]
+format = ' [](fg:color4)[ $hash](fg:color8 bg:color4)[](fg:color4)'
+commit_hash_length = 7
+only_detached = true
+
+[git_state]
+format = ' [($state)( $progress_current/$progress_total)](bold fg:color8)'
+
+[git_status]
+format = '([$all_status$ahead_behind](fg:color3))'
+conflicted = ' [!$count](bold red)'
+modified = ' ~$count'
+staged = ' [+$count](bold fg:color8)'
+untracked = ' ?$count'
+deleted = ' −$count'
+renamed = ' »$count'
+stashed = ' ≡$count'
+ahead = ' ↑$count'
+behind = ' ↓$count'
+diverged = ' ↑$ahead_count ↓$behind_count'
+
+[character]
+success_symbol = '[❯](bold fg:color8)'
+error_symbol = '[✗](bold red)'
+vimcmd_symbol = '[❮](bold fg:color3)'
+
+[python]
+symbol = ''
+format = '[$symbol](fg:color8)[( $version)( $virtualenv)](fg:color3)  '
+version_format = '${major}.${minor}'
+
+[nodejs]
+symbol = ''
+format = '[$symbol](fg:color8)[( $version)](fg:color3)  '
+version_format = '${major}.${minor}'
+
+[rust]
+symbol = ''
+format = '[$symbol](fg:color8)[( $version)](fg:color3)  '
+version_format = '${major}.${minor}'
 
 [cmd_duration]
-min_time = 0
-format = '[](bold fg:color8)[󰪢 $duration](bold bg:color8 fg:color2)[](bold fg:color8)'
+min_time = 2000
+format = '[](fg:color4)[󰪢 $duration](fg:color8 bg:color4)[](fg:color4) '
 
 # repainted by Lucid on every theme change (~/.config/lucid/sync-starship.sh).
 # only these values are rewritten, so the rest of this file stays yours
@@ -111,12 +83,12 @@ format = '[](bold fg:color8)[󰪢 $duration](bold bg:color8 fg:color2)[](b
 #   color2  on primary           color5  on primary          color8  primary
 #   color3  on surface variant   color6  surface dim         color9  primary
 [palettes.colors]
-color1 = '#89b4fa'
-color2 = '#1e1e2e'
-color3 = '#a6adc8'
-color4 = '#1e1e2e'
-color5 = '#1e1e2e'
-color6 = '#11111b'
-color7 = '#1e1e2e'
-color8 = '#89b4fa'
-color9 = '#89b4fa'
+color1 = '#FDAB72'
+color2 = '#442b19'
+color3 = '#d2c3c1'
+color4 = '#271c1e'
+color5 = '#442b19'
+color6 = '#0e0809'
+color7 = '#0e0809'
+color8 = '#FDAB72'
+color9 = '#FDAB72'

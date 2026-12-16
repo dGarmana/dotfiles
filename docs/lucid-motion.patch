@@ -1,0 +1,99 @@
+--- a/lucidbar/Mpris.qml
++++ b/lucidbar/Mpris.qml
+@@ -906,2 +906,3 @@
+                     anchors.fill: parent
++                    animated: false
+                     // the Progress look shows it in the pill's fill instead
+@@ -935,9 +936,2 @@
+
+-                    RotationAnimation on rotation {
+-                        from: 0
+-                        to: 360
+-                        duration: 14000
+-                        loops: Animation.Infinite
+-                        running: root.isPlaying && compactArt.visible
+-                    }
+
+@@ -1021,2 +1015,3 @@
+                     id: compactTitle
++                    stepped: true
+
+@@ -3125,2 +3120,23 @@
+
++    // One repaint for both compact animations, regardless of the display refresh rate.
++    Timer {
++        id: compactTick
++        property double lastTick: 0
++        interval: 200
++        repeat: true
++        running: root.isPlaying && (compactArt.visible || compactTitle.animating)
++        onRunningChanged: lastTick = Date.now()
++        onTriggered: {
++            const now = Date.now();
++            if (compactArt.visible)
++                compactArt.rotation = (compactArt.rotation + 360 * (now - lastTick) / 14000) % 360;
++            lastTick = now;
++            if (compactTitle.animating && compactTitle.scrollStart > 0) {
++                const elapsed = Math.max(0, now - compactTitle.scrollStart);
++                const period = Math.max(1, Theme.barMs(Math.max(4000, compactTitle.segmentWidth * 35)));
++                compactTitle.currentX = -compactTitle.segmentWidth * ((elapsed % period) / period);
++            }
++        }
++    }
++
+     component Marquee: Item {
+@@ -3140,3 +3156,5 @@
+         readonly property bool overflowing: mq.naturalWidth > mq.width
+-        readonly property bool animating: mq.scrolling && mq.overflowing
++        readonly property bool animating: mq.visible && mq.scrolling && mq.overflowing
++        property bool stepped: false
++        property double scrollStart: 0
+         property real currentX: 0
+@@ -3144,3 +3162,6 @@
+         function updateScroll() {
+-            if (mq.animating) {
++            if (mq.stepped) {
++                mq.scrollStart = mq.animating ? Date.now() + Theme.barMs(900) : 0;
++                mq.currentX = 0;
++            } else if (mq.animating) {
+                 loopAnim.stop();
+--- a/luciddocks/DockItem.qml
++++ b/luciddocks/DockItem.qml
+@@ -299,3 +299,3 @@
+         SequentialAnimation on opacity {
+-            running: dockItem.urgent && dockItem.active
++            running: Prefs.urgentPulse && Prefs.dockShowIndicators && dockItem.urgent && dockItem.active
+             loops: Animation.Infinite
+--- a/lucidui/LyricsSource.qml
++++ b/lucidui/LyricsSource.qml
+@@ -26,3 +26,4 @@
+     property string loadedKey: ""
+-    // the song's position, moved on every frame between the player's reports
++    // Zero keeps frame interpolation for views without a refresh cap.
++    property int refreshMs: 0
+     property real pos: 0
+@@ -127,5 +128,16 @@
+
++    function interpolate() {
++        src.pos = Math.min(src.length > 0 ? src.length : 1e9, src.posBase + (Date.now() - src.posStamp) / 1000);
++    }
++
+     FrameAnimation {
+-        running: src.active && src.playing && src.synced
+-        onTriggered: src.pos = Math.min(src.length > 0 ? src.length : 1e9, src.posBase + (Date.now() - src.posStamp) / 1000)
++        running: src.refreshMs === 0 && src.active && src.playing && src.synced
++        onTriggered: src.interpolate()
++    }
++
++    Timer {
++        interval: Math.max(1, src.refreshMs)
++        repeat: true
++        running: src.refreshMs > 0 && src.active && src.playing && src.synced
++        onTriggered: src.interpolate()
+     }
+--- a/lucidwidgets/LyricsWidget.qml
++++ b/lucidwidgets/LyricsWidget.qml
+@@ -132,2 +132,3 @@
+         active: w.live
++        refreshMs: w.variant === "karaoke" ? 83 : 0
+     }

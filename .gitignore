@@ -54,3 +54,6 @@ __pycache__/
 
 # Lucid boot splash (Plymouth theme + renderer)
 !/plymouth-lucid/
+
+# Limine boot menu theme from the Lucid palette
+!/limine-lucid/

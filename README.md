@@ -13,6 +13,7 @@ Colours follow the active wallpaper everywhere: Lucid's matugen palette is pushe
 | **Keybinds** | Stored in `lucid/keybinds.json` (plus `Super+Q` close, `Super+Shift+arrows` move window, `Super+Return` kitty, `Super+L` lock, `Super+Shift+D` comms special, `Super+Shift+M` music special). `Super+Shift+A` (the rice showcase) is bound in `hypr/hypr-user.lua`. |
 | **Theming hooks** | `hypr/scripts/gtk-lucid.sh` points GTK 3/4 `gtk.css` at Lucid's `colors.css`; `hypr/scripts/chrome-theme.sh` keeps Chrome's `BrowserThemeColor` policy synced with `~/.cache/lucid/colours.json`. |
 | **Music** | `hypr/scripts/music-menu.sh` toggles the music special workspace, or opens a picker (`hypr/music-menu/shell.qml`) for YouTube Music or Apple Music; `music-quiet/` is a CSS-only Chrome extension that cuts their decorative motion. |
+| **Boot** | `plymouth-lucid/` draws the Lucid logo as the boot animation and `limine-lucid/` themes the Limine boot menu, both in the current Lucid colours (and wallpaper, for the menu). |
 | **Hardware fixes** | `battery-limit/` (HP 80% charge limit), `fprint-fix/` (Elan MOC `04f3:0c82` USB autosuspend + sleep/resume reset), and `pipewire/pipewire.conf.d/10-sample-rates.conf` (44.1–192 kHz). |
 
 ## Layout
@@ -30,6 +31,8 @@ music-quiet/     CSS-only Chrome extension for YouTube Music and Apple Music
 battery-limit/   HP 80% battery charge limit helper + installer
 fprint-fix/      Elan MOC 04f3:0c82 fingerprint suspend/resume & USB reset fix
 pipewire/        sample-rate switching override (44.1–192 kHz)
+plymouth-lucid/  Lucid logo boot animation (Plymouth theme + frame renderer)
+limine-lucid/    Limine boot menu theme from the Lucid palette and wallpaper
 pkglist/         explicitly installed packages (native.txt, foreign.txt; refresh with update.sh)
 bootstrap.sh     fresh-install script (packages, Lucid v1.21.2, hardware fixes, checklist)
 docs/            lucid-motion.patch and agent notes (docs/agents/)
@@ -73,6 +76,19 @@ Exec=/usr/bin/discord --force-prefers-reduced-motion --url -- %u
 In Telegram Desktop, open Settings → Battery and Animations and disable animated stickers, emoji, chat, call and interface animations.
 
 For the optional Quiet Music extension, open `chrome://extensions`, enable Developer mode and load `music-quiet/` as an unpacked extension. Reload YouTube Music and Apple Music to apply the CSS.
+
+## Boot animation and boot menu
+
+Both follow the Lucid palette at the time they are run, and both write outside your home folder (sudo), so run them again after changing the Lucid theme.
+
+```sh
+plymouth-lucid/install.sh --preview   # GIF only, nothing installed
+plymouth-lucid/install.sh             # installs the "lucid" Plymouth theme and rebuilds the initramfs
+limine-lucid/apply.sh --dry-run       # shows the limine.conf change, writes nothing
+limine-lucid/apply.sh                 # themes the Limine menu, wallpaper included
+```
+
+`apply.sh` changes only a marked block at the top of `/boot/limine.conf` and keeps the original as `/boot/limine.conf.pre-lucid`. The wallpaper is copied as a screen-sized JPEG (about 300 KB), since Limine decodes it itself before Linux starts. Undo: `sudo plymouth-set-default-theme -R cachyos` and `sudo cp /boot/limine.conf.pre-lucid /boot/limine.conf`.
 
 ## Credits
 

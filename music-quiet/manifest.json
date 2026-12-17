@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Quiet Music",
-  "version": "1.0.0",
-  "description": "Reduce decorative motion on YouTube Music and Apple Music.",
+  "version": "1.1.1",
+  "description": "Reduce decorative motion on YouTube Music and Apple Music, and report Apple Music track times.",
   "content_scripts": [
     {"matches":["https://music.youtube.com/*"],"css":["youtube.css"],"run_at":"document_start"},
-    {"matches":["https://music.apple.com/*"],"css":["apple.css"],"run_at":"document_start"}
+    {"matches":["https://music.apple.com/*"],"css":["apple.css"],"run_at":"document_start"},
+    {"matches":["https://music.apple.com/*"],"js":["apple-position.js"],"world":"MAIN","run_at":"document_start"}
   ]
 }

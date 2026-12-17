@@ -51,6 +51,7 @@ __pycache__/
 !/music-quiet/manifest.json
 !/music-quiet/apple.css
 !/music-quiet/youtube.css
+!/music-quiet/apple-position.js
 
 # Lucid boot splash (Plymouth theme + renderer)
 !/plymouth-lucid/

@@ -66,16 +66,67 @@
              loops: Animation.Infinite
 --- a/lucidui/LyricsSource.qml
 +++ b/lucidui/LyricsSource.qml
-@@ -26,3 +26,4 @@
+@@ -24,7 +24,8 @@
+     property bool synced: false
+     property var lines: []
      property string loadedKey: ""
 -    // the song's position, moved on every frame between the player's reports
 +    // Zero keeps frame interpolation for views without a refresh cap.
 +    property int refreshMs: 0
      property real pos: 0
-@@ -127,5 +128,16 @@
-
+     property real posBase: 0
+     property double posStamp: Date.now()
+@@ -65,7 +66,16 @@
+     function resync(at) {
+         src.posBase = at;
+         src.posStamp = Date.now();
+-        src.pos = at;
++        src.advance(at);
++    }
++
++    // the player's reports wobble by a few hundred ms: stepping back over a line's
++    // start flips the line back and replays the change, so wait to be caught up.
++    // a real seek is further than that
++    function advance(to) {
++        if (!src.playing || to >= src.pos || src.pos - to > 1)
++            src.pos = to;
++
+     }
+ 
+     function lookup() {
+@@ -107,12 +117,25 @@
+ 
+     Connections {
+         function onPositionChanged() {
+-            src.resync(src.player.position);
++            settled.restart();
+         }
+ 
+         target: src.active ? src.player : null
+     }
+ 
++    // a new report first reads about a second too far, until its timestamp
++    // follows a few ms later: read once both have landed
++    Timer {
++        id: settled
++
++        interval: 50
++        onTriggered: {
++            if (src.player)
++                src.resync(src.player.position);
++
++        }
++    }
++
+     // mpris doesn't tick the position by itself
+     Timer {
+         interval: 1000
+@@ -125,9 +148,20 @@
+         }
+     }
+ 
 +    function interpolate() {
-+        src.pos = Math.min(src.length > 0 ? src.length : 1e9, src.posBase + (Date.now() - src.posStamp) / 1000);
++        src.advance(Math.min(src.length > 0 ? src.length : 1e9, src.posBase + (Date.now() - src.posStamp) / 1000));
 +    }
 +
      FrameAnimation {
@@ -91,6 +142,8 @@
 +        running: src.refreshMs > 0 && src.active && src.playing && src.synced
 +        onTriggered: src.interpolate()
      }
+ 
+     Process {
 --- a/lucidwidgets/LyricsWidget.qml
 +++ b/lucidwidgets/LyricsWidget.qml
 @@ -132,2 +132,3 @@

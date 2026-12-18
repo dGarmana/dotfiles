@@ -1,0 +1,2 @@
+# Re-run power-save when the charger is plugged or unplugged.
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="change", TAG+="systemd", ENV{SYSTEMD_WANTS}="power-save.service"

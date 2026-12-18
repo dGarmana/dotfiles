@@ -58,3 +58,6 @@ __pycache__/
 
 # Limine boot menu theme from the Lucid palette
 !/limine-lucid/
+
+# Battery-only power tweaks (udev + systemd)
+!/power-save/

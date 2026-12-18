@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply battery-only power tweaks
+After=power-profiles-daemon.service
+Wants=power-profiles-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/power-save auto
+
+[Install]
+WantedBy=multi-user.target

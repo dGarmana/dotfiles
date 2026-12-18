@@ -14,7 +14,7 @@ Colours follow the active wallpaper everywhere: Lucid's matugen palette is pushe
 | **Theming hooks** | `hypr/scripts/gtk-lucid.sh` points GTK 3/4 `gtk.css` at Lucid's `colors.css`; `hypr/scripts/chrome-theme.sh` keeps Chrome's `BrowserThemeColor` policy synced with `~/.cache/lucid/colours.json`. |
 | **Music** | `hypr/scripts/music-menu.sh` toggles the music special workspace, or opens a picker (`hypr/music-menu/shell.qml`) for YouTube Music or Apple Music; `music-quiet/` is a Chrome extension that cuts their decorative motion and fixes the track length Apple Music reports to the media controls. |
 | **Boot** | `plymouth-lucid/` draws the Lucid logo as the boot animation and `limine-lucid/` themes the Limine boot menu, both in the current Lucid colours (and wallpaper, for the menu). |
-| **Hardware fixes** | `battery-limit/` (HP 80% charge limit), `fprint-fix/` (Elan MOC `04f3:0c82` USB autosuspend + sleep/resume reset), and `pipewire/pipewire.conf.d/10-sample-rates.conf` (44.1–192 kHz). |
+| **Hardware fixes** | `battery-limit/` (HP 80% charge limit), `power-save/` (battery-only power tweaks), `fprint-fix/` (Elan MOC `04f3:0c82` USB autosuspend + sleep/resume reset), and `pipewire/pipewire.conf.d/10-sample-rates.conf` (44.1–192 kHz). |
 
 ## Layout
 
@@ -29,6 +29,7 @@ environment.d/   cursor environment
 autostart/       nm-applet.desktop override (hides it in Hyprland)
 music-quiet/     Chrome extension for YouTube Music and Apple Music
 battery-limit/   HP 80% battery charge limit helper + installer
+power-save/      battery-only power tweaks (udev + systemd), undone on AC
 fprint-fix/      Elan MOC 04f3:0c82 fingerprint suspend/resume & USB reset fix
 pipewire/        sample-rate switching override (44.1–192 kHz)
 plymouth-lucid/  Lucid logo boot animation (Plymouth theme + frame renderer)

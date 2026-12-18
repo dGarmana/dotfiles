@@ -1,0 +1,66 @@
+#!/bin/sh
+# Battery-only power tweaks. Usage: power-save auto|battery|ac|status   (root)
+# Remembers what it changed in /run/power-save and puts it back on AC.
+S=/run/power-save
+PANEL=$(ls /sys/class/drm/card*-eDP-1/amdgpu/panel_power_savings 2>/dev/null | head -n1)
+
+save() { [ -e "$S/$1" ] || { mkdir -p "$S"; cat "$2" > "$S/$1" 2>/dev/null; }; }
+
+on_ac() {
+  for p in /sys/class/power_supply/*; do
+    [ "$(cat "$p/type" 2>/dev/null)" = Mains ] && [ "$(cat "$p/online" 2>/dev/null)" = 1 ] && return 0
+  done
+  return 1
+}
+
+battery() {
+  mkdir -p "$S"
+  # 1. power profile (CPU energy-performance preference follows it)
+  [ -e "$S/profile" ] || powerprofilesctl get > "$S/profile" 2>/dev/null
+  powerprofilesctl set power-saver 2>/dev/null
+  # 2. AMD panel power savings (ABM backlight scaling), 0-4
+  if [ -n "$PANEL" ]; then save panel "$PANEL"; echo 3 > "$PANEL"; fi
+  # 3. fewer disk wakeups
+  save dirty /proc/sys/vm/dirty_writeback_centisecs; echo 1500 > /proc/sys/vm/dirty_writeback_centisecs
+  save laptop /proc/sys/vm/laptop_mode;              echo 5    > /proc/sys/vm/laptop_mode
+  # 4. CPU boost off (no short turbo bursts, lower peak power)
+  BOOST=/sys/devices/system/cpu/cpufreq/boost
+  [ -w "$BOOST" ] && { save boost "$BOOST"; echo 0 > "$BOOST"; }
+  # 5. runtime PM for AMD platform devices left on "on" (GPU, Wi-Fi, NVMe and the ELAN reader stay untouched)
+  if [ ! -e "$S/pci" ]; then
+    : > "$S/pci"
+    for d in /sys/bus/pci/devices/*; do
+      [ "$(cat "$d/vendor")" = 0x1022 ] && [ "$(cat "$d/power/control")" = on ] || continue
+      echo auto > "$d/power/control" && basename "$d" >> "$S/pci"
+    done
+  fi
+}
+
+ac() {
+  [ -d "$S" ] || return 0
+  [ -s "$S/profile" ] && powerprofilesctl set "$(cat "$S/profile")" 2>/dev/null
+  [ -n "$PANEL" ] && [ -s "$S/panel" ] && cat "$S/panel" > "$PANEL"
+  [ -s "$S/dirty" ] && cat "$S/dirty" > /proc/sys/vm/dirty_writeback_centisecs
+  [ -s "$S/laptop" ] && cat "$S/laptop" > /proc/sys/vm/laptop_mode
+  [ -s "$S/boost" ] && cat "$S/boost" > /sys/devices/system/cpu/cpufreq/boost
+  [ -f "$S/pci" ] && while read -r d; do echo on > "/sys/bus/pci/devices/$d/power/control"; done < "$S/pci"
+  rm -rf "$S"
+}
+
+status() {
+  on_ac && echo "power: AC" || echo "power: battery"
+  echo "profile: $(powerprofilesctl get 2>/dev/null)"
+  [ -n "$PANEL" ] && echo "panel_power_savings: $(cat "$PANEL")"
+  echo "dirty_writeback_centisecs: $(cat /proc/sys/vm/dirty_writeback_centisecs)  laptop_mode: $(cat /proc/sys/vm/laptop_mode)"
+  echo "cpu boost: $(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)"
+  echo "pci auto: $(cat /sys/bus/pci/devices/*/power/control | grep -c auto) auto / $(cat /sys/bus/pci/devices/*/power/control | grep -c '^on') on"
+  [ -d "$S" ] && echo "tweaks active" || echo "tweaks inactive"
+}
+
+case "$1" in
+  auto) if on_ac; then ac; else battery; fi ;;
+  battery) battery ;;
+  ac) ac ;;
+  status) status ;;
+  *) echo "usage: power-save auto|battery|ac|status" >&2; exit 2 ;;
+esac

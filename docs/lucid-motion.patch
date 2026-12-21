@@ -262,7 +262,7 @@
 +    // window sizes only move when something asks for them
 +    Connections {
 +        function onRawEvent(event) {
-+            if (["openwindow", "closewindow", "movewindowv2", "workspacev2", "changefloatingmode", "fullscreen", "activewindowv2"].indexOf(event.name) !== -1)
++            if (["openwindow", "closewindow", "movewindowv2", "moveworkspacev2", "workspacev2", "focusedmonv2", "monitoraddedv2", "monitorremoved", "changefloatingmode", "fullscreen", "activewindowv2"].indexOf(event.name) !== -1)
 +                windowPoll.restart();
 +
 +        }

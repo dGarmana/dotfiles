@@ -1,0 +1,63 @@
+--- a/support/sddm/lucid/components/Lock.qml
++++ b/support/sddm/lucid/components/Lock.qml
+@@ -525,6 +525,37 @@
+         onTriggered: root.listen()
+     }
+ 
++    // sddm drops a login sent while the last one is still closing, without a
++    // word, so a password typed during a scan waits until that one is gone
++    property Timer _queued: Timer {
++        id: queuedLogin
++
++        interval: 500
++        onTriggered: {
++            var text = root.queued;
++            root.queued = "";
++            if (root.phase === "checking" && text !== "")
++                sddm.login(root.userName, text, root.sessionIndex);
++
++        }
++    }
++
++    // an answer that never comes must not lock the field for good. a scan can
++    // hold a password back for 10s before it is even sent
++    property Timer _noAnswer: Timer {
++        running: root.phase === "checking"
++        interval: 30000
++        onTriggered: {
++            root.listening = false;
++            root.queued = "";
++            root.message = root.tr("No answer, try again");
++            root.phase = "failed";
++            root.focused = true;
++            root.failed();
++            root.listenSoon(1500);
++        }
++    }
++
+     property Timer _tick: Timer {
+         running: true
+         interval: 1000
+@@ -544,9 +575,7 @@
+                 root.fingerText = "";
+                 root.fingerQuiet = heard ? 0 : root.fingerQuiet + 1;
+                 if (root.queued !== "") {
+-                    var text = root.queued;
+-                    root.queued = "";
+-                    sddm.login(root.userName, text, root.sessionIndex);
++                    queuedLogin.restart();
+                     return ;
+                 }
+                 // ended before the 10s timeout: a finger was read and did not match
+@@ -554,6 +583,11 @@
+                 root.listenSoon(heard ? 1500 : Math.min(60000, 2000 * Math.pow(2, root.fingerQuiet)));
+                 return ;
+             }
++            // sddm reports each failure twice: with no password being checked,
++            // or one not sent yet, this is only the echo of the last
++            if (root.phase !== "checking" || root.queued !== "")
++                return ;
++
+             root.attempts += 1;
+             root.phase = "failed";
+             root.focused = true;

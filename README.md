@@ -35,7 +35,7 @@ plymouth-lucid/  Lucid logo boot animation (Plymouth theme + frame renderer)
 limine-lucid/    Limine boot menu theme from the Lucid palette and wallpaper
 pkglist/         explicitly installed packages (native.txt, foreign.txt; refresh with update.sh)
 bootstrap.sh     fresh-install script (packages, Lucid v1.21.2, hardware fixes, checklist)
-docs/            lucid-motion.patch and agent notes (docs/agents/)
+docs/            lucid-motion.patch, lucid-sddm.patch and agent notes (docs/agents/)
 CLAUDE.md        detailed notes, hardware fixes, and gotchas
 ```
 
@@ -62,7 +62,14 @@ git apply --check --directory=quickshell docs/lucid-motion.patch &&
   git apply --directory=quickshell docs/lucid-motion.patch
 ```
 
-The patch caps compact album art and title updates at 5 Hz and karaoke at about 12 Hz. Turn off urgent pulsing in Lucid to keep colored dock dots static. The local settings use `urgentPulse=false`, a Glass value of `0.0588235294117647` (95% shell opacity) and a separate `kitty=0.95` entry in `glassValues`. Keep other per-app entries intact.
+`docs/lucid-sddm.patch` stops the login screen showing "Incorrect password" when the fingerprint wait times out (SDDM reports each failure twice). Apply it to the Lucid source, then install the file:
+
+```sh
+patch -p1 -d ~/.local/src/lucid < docs/lucid-sddm.patch &&
+  sudo install -m644 ~/.local/src/lucid/support/sddm/lucid/components/Lock.qml /usr/share/sddm/themes/lucid/components/Lock.qml
+```
+
+The motion patch caps compact album art and title updates at 5 Hz and karaoke at about 12 Hz. Turn off urgent pulsing in Lucid to keep colored dock dots static. The local settings use `urgentPulse=false`, a Glass value of `0.0588235294117647` (95% shell opacity) and a separate `kitty=0.95` entry in `glassValues`. Keep other per-app entries intact.
 
 For Orca and Discord, use these commands in the corresponding user desktop entries under `~/.local/share/applications/`. Keep the Discord command in Lucid's pinned launcher in sync, omitting the desktop field code `%u`.
 
@@ -92,4 +99,4 @@ limine-lucid/apply.sh                 # themes the Limine menu, wallpaper includ
 
 ## Credits
 
-The shell is [Lucid](https://github.com/Sn3akyy1/lucid) by Sn3akyy1, used under the MIT License. `docs/lucid-motion.patch`, `hypr/hyprland.lua` and `hypr/lucid-*.lua` contain or modify Lucid code: Copyright (c) 2026 Sn3akyy1, MIT License.
+The shell is [Lucid](https://github.com/Sn3akyy1/lucid) by Sn3akyy1, used under the MIT License. `docs/lucid-motion.patch`, `docs/lucid-sddm.patch`, `hypr/hyprland.lua` and `hypr/lucid-*.lua` contain or modify Lucid code: Copyright (c) 2026 Sn3akyy1, MIT License.

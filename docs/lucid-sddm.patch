@@ -1,0 +1,25 @@
+--- a/support/sddm/lucid/components/Lock.qml
++++ b/support/sddm/lucid/components/Lock.qml
+@@ -150,6 +150,8 @@
+     property bool driver: true
+     property string listenKey: ""
+     property double listenedAt: 0
++    // when sddm last reported a failure, see onLoginFailed
++    property double failedAt: 0
+     property string queued: ""
+     property bool typing: false
+     property bool fingerMiss: false
+@@ -538,6 +540,13 @@
+         target: sddm
+ 
+         function onLoginFailed() {
++            // sddm reports each failure twice, back to back; the second is not
++            // another attempt, and no real one can fail this fast
++            var at = Date.now();
++            if (at - root.failedAt >= 0 && at - root.failedAt < 100)
++                return ;
++
++            root.failedAt = at;
+             if (root.listening) {
+                 root.listening = false;
+                 var heard = root.fingerText !== "";

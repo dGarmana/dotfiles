@@ -69,7 +69,7 @@ patch -p1 -d ~/.local/src/lucid < docs/lucid-sddm.patch &&
   sudo install -m644 ~/.local/src/lucid/support/sddm/lucid/components/Lock.qml /usr/share/sddm/themes/lucid/components/Lock.qml
 ```
 
-The motion patch caps compact album art and title updates at 5 Hz and karaoke at about 12 Hz. Turn off urgent pulsing in Lucid to keep colored dock dots static. The local settings use `urgentPulse=false`, a Glass value of `0.0588235294117647` (95% shell opacity) and a separate `kitty=0.95` entry in `glassValues`. Keep other per-app entries intact.
+The motion patch caps compact album art and title updates at 5 Hz and karaoke at about 12 Hz. The desktop lyrics widget pauses while tiled or fullscreen windows cover it. Turn off urgent pulsing in Lucid to keep colored dock dots static. The local settings use `urgentPulse=false`, a Glass value of `0.0588235294117647` (95% shell opacity) and a separate `kitty=0.95` entry in `glassValues`. Keep other per-app entries intact.
 
 For Orca and Discord, use these commands in the corresponding user desktop entries under `~/.local/share/applications/`. Keep the Discord command in Lucid's pinned launcher in sync, omitting the desktop field code `%u`.
 

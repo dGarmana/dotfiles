@@ -1,11 +1,17 @@
 --- a/lucidbar/Mpris.qml
 +++ b/lucidbar/Mpris.qml
-@@ -906,2 +906,3 @@
+@@ -904,6 +904,7 @@
+ 
+                 CircularProgress {
                      anchors.fill: parent
 +                    animated: false
                      // the Progress look shows it in the pill's fill instead
-@@ -935,9 +936,2 @@
-
+                     visible: root.player !== null && !root.coverFace && !root.progressFace
+                     value: root.lenSec > 0 ? root.posSec / root.lenSec : 0
+@@ -933,13 +934,6 @@
+                         sourceSize.height: Theme.barDp(64)
+                     }
+ 
 -                    RotationAnimation on rotation {
 -                        from: 0
 -                        to: 360
@@ -13,13 +19,21 @@
 -                        loops: Animation.Infinite
 -                        running: root.isPlaying && compactArt.visible
 -                    }
-
-@@ -1021,2 +1015,3 @@
+ 
+                 }
+ 
+@@ -1019,6 +1013,7 @@
+ 
+                 Marquee {
                      id: compactTitle
 +                    stepped: true
-
-@@ -3125,2 +3120,23 @@
-
+ 
+                     width: parent.width
+                     anchors.verticalCenter: parent.verticalCenter
+@@ -3123,6 +3118,27 @@
+ 
+     }
+ 
 +    // One repaint for both compact animations, regardless of the display refresh rate.
 +    Timer {
 +        id: compactTick
@@ -42,14 +56,18 @@
 +    }
 +
      component Marquee: Item {
-@@ -3140,3 +3156,5 @@
+         id: mq
+ 
+@@ -3138,11 +3154,16 @@
+         readonly property real segmentWidth: measure.implicitWidth
+         readonly property real naturalWidth: bare.implicitWidth
          readonly property bool overflowing: mq.naturalWidth > mq.width
 -        readonly property bool animating: mq.scrolling && mq.overflowing
 +        readonly property bool animating: mq.visible && mq.scrolling && mq.overflowing
 +        property bool stepped: false
 +        property double scrollStart: 0
          property real currentX: 0
-@@ -3144,3 +3162,6 @@
+ 
          function updateScroll() {
 -            if (mq.animating) {
 +            if (mq.stepped) {
@@ -57,16 +75,41 @@
 +                mq.currentX = 0;
 +            } else if (mq.animating) {
                  loopAnim.stop();
+                 entryAnim.restart();
+             } else {
+@@ -3258,7 +3279,8 @@
+         }
+ 
+         Behavior on currentX {
+-            enabled: !entryAnim.running && !loopAnim.running
++            // a step is shorter than this glide, so gliding would redraw every frame
++            enabled: !mq.stepped && !entryAnim.running && !loopAnim.running
+ 
+             NumberAnimation {
+                 duration: Theme.barDurLong
 --- a/luciddocks/DockItem.qml
 +++ b/luciddocks/DockItem.qml
-@@ -299,3 +299,3 @@
+@@ -297,7 +297,7 @@
+         }
+ 
          SequentialAnimation on opacity {
 -            running: dockItem.urgent && dockItem.active
 +            running: Prefs.urgentPulse && Prefs.dockShowIndicators && dockItem.urgent && dockItem.active
              loops: Animation.Infinite
+ 
+             NumberAnimation {
 --- a/lucidui/LyricsSource.qml
 +++ b/lucidui/LyricsSource.qml
-@@ -24,7 +24,8 @@
+@@ -12,6 +12,8 @@
+     property var player: null
+     // false while nothing on screen reads the lyrics: no lookup, no frame clock
+     property bool active: false
++    // shown but out of sight: the words are still looked up, the song is not followed
++    property bool paused: false
+ 
+     readonly property string title: src.player ? (src.player.trackTitle || "") : ""
+     readonly property string artist: src.player ? (src.player.trackArtist || "") : ""
+@@ -24,7 +26,8 @@
      property bool synced: false
      property var lines: []
      property string loadedKey: ""
@@ -76,7 +119,7 @@
      property real pos: 0
      property real posBase: 0
      property double posStamp: Date.now()
-@@ -65,7 +66,16 @@
+@@ -65,7 +68,16 @@
      function resync(at) {
          src.posBase = at;
          src.posStamp = Date.now();
@@ -94,7 +137,19 @@
      }
  
      function lookup() {
-@@ -107,12 +117,25 @@
+@@ -98,6 +110,11 @@
+             src.resync(src.player.position);
+ 
+     }
++    onPausedChanged: {
++        if (!src.paused && src.active && src.player)
++            src.resync(src.player.position);
++
++    }
+     onPlayerChanged: {
+         if (src.player)
+             src.resync(src.player.position);
+@@ -107,17 +124,30 @@
  
      Connections {
          function onPositionChanged() {
@@ -121,7 +176,13 @@
      // mpris doesn't tick the position by itself
      Timer {
          interval: 1000
-@@ -125,9 +148,20 @@
+         repeat: true
+-        running: src.active && src.playing
++        running: src.active && !src.paused && src.playing
+         onTriggered: {
+             if (src.player)
+                 src.player.positionChanged();
+@@ -125,9 +155,20 @@
          }
      }
  
@@ -132,21 +193,100 @@
      FrameAnimation {
 -        running: src.active && src.playing && src.synced
 -        onTriggered: src.pos = Math.min(src.length > 0 ? src.length : 1e9, src.posBase + (Date.now() - src.posStamp) / 1000)
-+        running: src.refreshMs === 0 && src.active && src.playing && src.synced
++        running: src.refreshMs === 0 && src.active && !src.paused && src.playing && src.synced
 +        onTriggered: src.interpolate()
 +    }
 +
 +    Timer {
 +        interval: Math.max(1, src.refreshMs)
 +        repeat: true
-+        running: src.refreshMs > 0 && src.active && src.playing && src.synced
++        running: src.refreshMs > 0 && src.active && !src.paused && src.playing && src.synced
 +        onTriggered: src.interpolate()
      }
  
      Process {
 --- a/lucidwidgets/LyricsWidget.qml
 +++ b/lucidwidgets/LyricsWidget.qml
-@@ -132,2 +132,3 @@
+@@ -1,5 +1,6 @@
+ import QtQuick
+ import QtQuick.Effects
++import Quickshell.Hyprland
+ import Quickshell.Services.Mpris
+ import qs
+ import qs.lucidui
+@@ -116,6 +117,66 @@
+         return out;
+     }
+ 
++    // tiled or fullscreen windows of the workspace on screen hide the card: nobody
++    // can read it, so the song is not followed. floating windows never count, since
++    // hyprland does not report one being dragged away
++    readonly property bool covered: {
++        if (w.preview || !w.host || !w.host.board || Prefs.widgetOnTop || Widgets.panelScreen !== "")
++            return false;
++
++        const mon = Hyprland.monitors.values.find((m) => {
++            return m.name === w.host.board.screenName;
++        });
++        if (!mon || !mon.activeWorkspace)
++            return false;
++
++        const rects = [];
++        for (const t of Hyprland.toplevels.values) {
++            const o = t.lastIpcObject;
++            if (t.workspace !== mon.activeWorkspace || !o || !o.at || !o.size || o.hidden || (o.floating && !(o.fullscreen > 0)))
++                continue;
++
++            rects.push([o.at[0] - mon.x, o.at[1] - mon.y, o.size[0], o.size[1]]);
++        }
++        if (rects.length === 0)
++            return false;
++
++        // points over the card; the gap between two tiles may show a sliver of it
++        const cols = 40, rows = 10;
++        let hit = 0;
++        for (let i = 0; i < cols; i++) {
++            for (let j = 0; j < rows; j++) {
++                const px = w.host.x + (i + 0.5) / cols * w.host.width;
++                const py = w.host.y + (j + 0.5) / rows * w.host.height;
++                if (rects.some((r) => {
++                    return px >= r[0] && px < r[0] + r[2] && py >= r[1] && py < r[1] + r[3];
++                }))
++                    hit++;
++
++            }
++        }
++        return hit >= cols * rows * 0.95;
++    }
++
++    // window sizes only move when something asks for them
++    Connections {
++        function onRawEvent(event) {
++            if (["openwindow", "closewindow", "movewindowv2", "workspacev2", "changefloatingmode", "fullscreen", "activewindowv2"].indexOf(event.name) !== -1)
++                windowPoll.restart();
++
++        }
++
++        enabled: w.live
++        target: Hyprland
++    }
++
++    Timer {
++        id: windowPoll
++
++        interval: 200
++        onTriggered: Hyprland.refreshToplevels()
++    }
++
+     bare: !w.cardOn
+     hidden: w.opt("idleFade") !== false && !w.preview && !w.fresh && !w.showing
+     onBornChanged: {
+@@ -130,6 +191,8 @@
+ 
+         player: w.player
          active: w.live
++        paused: w.covered
 +        refreshMs: w.variant === "karaoke" ? 83 : 0
      }
+ 
+     Timer {
